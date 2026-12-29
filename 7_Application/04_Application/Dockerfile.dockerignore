@@ -1,0 +1,13 @@
+# Le contexte de construction est le dossier du projet : on n'y prend que le strict nécessaire.
+*
+!04_Application/app
+!04_Application/tests
+!04_Application/wsgi.py
+!04_Application/gunicorn.conf.py
+!04_Application/requirements.txt
+!04_Application/docker/entrypoint.sh
+!02_Base_de_donnees/01_schema_tontine_plus.sql
+!02_Base_de_donnees/02_donnees_test.sql
+**/__pycache__
+**/*.pyc
+**/.pytest_cache

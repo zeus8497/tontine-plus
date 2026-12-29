@@ -1,0 +1,82 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Pilotage de la plateforme{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Pilotage de la plateforme</h1><p>Indicateurs consolidés de toutes les tontines.</p></div>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('admin.exporter', quoi='tontines') }}">{{ m.icon('download') }}Tontines</a>
+    <a class="btn secondary" href="{{ url_for('admin.exporter', quoi='utilisateurs') }}">{{ m.icon('download') }}Utilisateurs</a>
+    <form method="post" action="{{ url_for('admin.taches') }}" class="inline">{{ m.csrf() }}<button class="btn">{{ m.icon('cycle') }}Lancer les tâches quotidiennes</button></form>
+  </div>
+</div>
+
+{% if k.paiements_bloques or k.emails_echec or k.escalades %}
+<div class="callout warn">
+  {{ m.icon('alert') }} <strong>À traiter :</strong>
+  {% if k.escalades %}<a href="{{ url_for('admin.litiges') }}">{{ k.escalades }} litige(s) escaladé(s)</a> · {% endif %}
+  {% if k.paiements_bloques %}{{ k.paiements_bloques }} paiement(s) initié(s) depuis plus d'une heure · {% endif %}
+  {% if k.emails_echec %}<a href="{{ url_for('admin.emails', statut='Échec') }}">{{ k.emails_echec }} e-mail(s) en échec sur 7 jours</a>{% endif %}
+</div>
+{% endif %}
+
+{% set evol = ((k.volume_mois - k.volume_mois_prec) / k.volume_mois_prec * 100) if k.volume_mois_prec else none %}
+<div class="kpis">
+  {{ m.kpi('Volume encaissé', k.volume_total|fcfa, 'Ce mois : ' ~ (k.volume_mois|fcfa), 'accent') }}
+  <div class="kpi"><div class="label">Volume du mois</div><div class="value">{{ k.volume_mois|compact }}</div>
+    <div class="sub">{% if evol is not none %}<span class="trend {{ 'up' if evol >= 0 else 'down' }}">{{ '▲' if evol >= 0 else '▼' }} {{ evol|abs|round(0)|int }} %</span> vs mois précédent{% else %}Pas de mois précédent{% endif %}</div></div>
+  {{ m.kpi('Caisses cumulées', k.caisses|fcfa) }}
+  {{ m.kpi('Tontines actives', k.tontines_actives ~ ' / ' ~ k.tontines, (k.tontines_suspendues ~ ' suspendue(s)')) }}
+  {{ m.kpi('Utilisateurs', k.utilisateurs, '+' ~ k.nouveaux_30j ~ ' sur 30 jours · ' ~ k.en_attente ~ ' en attente') }}
+  {{ m.kpi('Recouvrement', k.recouvrement|pct(1) if k.recouvrement is not none else '–', 'Ponctualité ' ~ (k.ponctualite|pct(1) if k.ponctualite is not none else '–')) }}
+  {{ m.kpi('Prêts en cours', k.prets_encours, 'Taux de défaut ' ~ (k.taux_defaut|pct(1) if k.taux_defaut is not none else '–')) }}
+  {{ m.kpi('Litiges ouverts', k.litiges, k.escalades ~ ' escaladé(s)') }}
+</div>
+
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>Volume mensuel</h2><p>Encaissements et décaissements confirmés, toutes tontines.</p></div><div class="legend">{{ ch.flux_legende }}</div></div>
+    <div class="card-body">{{ ch.flux }}
+      <details class="data-table"><summary>Voir les données</summary>
+        <table><thead><tr><th>Mois</th><th class="num">Encaissé</th><th class="num">Décaissé</th></tr></thead>
+        <tbody>{% for mo, e, s in ch.flux_table %}<tr><td>{{ mo }}</td><td class="num">{{ e|fcfa }}</td><td class="num">{{ s|fcfa }}</td></tr>{% endfor %}</tbody></table></details></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Moyens de paiement</h2><p>Part des encaissements.</p></div></div>
+    <div class="card-body">{{ ch.modes }}<div class="legend">{{ ch.modes_legende }}</div>
+      <table class="small"><tbody>{% for mo, v, p in ch.modes_table %}<tr><td>{{ mo }}</td><td class="num">{{ v|fcfa }}</td><td class="num">{{ p }} %</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>Croissance des inscriptions</h2><p>Nombre cumulé de comptes.</p></div></div>
+    <div class="card-body">{{ ch.inscriptions }}</div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Fiabilité des membres</h2><p>Répartition par palier.</p></div></div>
+    <div class="card-body">{{ ch.paliers }}<div class="legend">{{ ch.paliers_legende }}</div>
+      <table class="small"><tbody>{% for p, n in ch.paliers_table %}<tr><td>{{ p }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><div><h2>Tontines à surveiller</h2><p>Indice de santé inférieur à 70.</p></div><a class="small" href="{{ url_for('admin.tontines') }}">Toutes</a></div>
+    <div class="card-body flush">
+      {% if a_risque %}<table><tbody>{% for t in a_risque %}
+        <tr><td><a href="{{ url_for('groupes.voir', id_groupe=t.id_groupe) }}"><strong>{{ t.nom }}</strong></a><div class="muted small">{{ t.retards }} retard(s) · {{ t.litiges }} litige(s)</div></td>
+          <td><div class="progress-line">{{ chart_jauge(t.sante) }}<span class="small">{{ t.sante|int }}</span></div></td></tr>
+      {% endfor %}</tbody></table>{% else %}{% call m.empty('shield', 'Aucune tontine à risque') %}{% endcall %}{% endif %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Plus gros volumes</h2><p>Cotisations encaissées depuis l'origine.</p></div></div>
+    <div class="card-body flush">
+      <table><tbody>{% for t in top %}
+        <tr><td><a href="{{ url_for('groupes.voir', id_groupe=t.id_groupe) }}"><strong>{{ t.nom }}</strong></a><div class="muted small">{{ t.membres }} membres</div></td>
+          <td class="num">{{ t.volume|fcfa }}</td><td>{{ m.badge(t.statut) }}</td></tr>
+      {% endfor %}</tbody></table>
+    </div>
+  </section>
+</div>
+{% endblock %}

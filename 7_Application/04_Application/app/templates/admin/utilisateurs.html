@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Utilisateurs</h1><p>{{ users|length }} compte(s) affiché(s).</p></div>
+  <div class="actions"><a class="btn secondary" href="{{ url_for('admin.exporter', quoi='utilisateurs') }}">{{ m.icon('download') }}Exporter</a></div>
+</div>
+<section class="card">
+  <div class="card-head">
+    <form class="inline-form" method="get">
+      <input name="q" value="{{ q }}" placeholder="Nom, téléphone ou e-mail" aria-label="Rechercher">
+      <select name="statut" aria-label="Statut"><option value="">Tous les statuts</option>{% for s in ('Actif', 'En attente', 'Suspendu', 'Fermé') %}<option {{ 'selected' if s == statut }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn secondary sm">{{ m.icon('search') }}Filtrer</button>
+    </form>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Utilisateur</th><th>Téléphone</th><th>Rôle</th><th class="num">Tontines</th><th>Score</th><th>Sécurité</th><th>Statut</th><th class="right"></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr><td>{{ m.person(u.prenom, u.nom, u.email or '', 'sm') }}</td><td class="nowrap">{{ u.telephone }}</td>
+        <td>{% if u.role_plateforme == 'Super admin' %}<span class="badge b-violet">Super admin</span>{% else %}<span class="chip">{{ u.role_plateforme }}</span>{% endif %}</td>
+        <td class="num">{{ u.tontines }}</td>
+        <td>{{ u.score_fiabilite|int }} <span class="muted small">{{ u.palier }}</span></td>
+        <td class="small">{{ '2FA' if u.totp_secret else '' }}{% if u.verrouille_jusqua %} {{ m.badge('Suspendu') }} verrouillé{% endif %}{% if u.email and not u.email_verifie_le %} <span class="muted">e-mail non vérifié</span>{% endif %}</td>
+        <td>{{ m.badge(u.statut_compte) }}</td>
+        <td class="right">
+          <details class="menu"><summary class="btn sm secondary">Agir</summary>
+            <div class="menu-panel">
+              <form method="post" action="{{ url_for('admin.action_utilisateur', uid=u.id_utilisateur) }}">
+                {{ m.csrf() }}
+                <label>Action <select name="action">
+                  {% if u.statut_compte == 'Actif' %}<option value="suspendre">Suspendre le compte</option>{% endif %}
+                  {% if u.statut_compte == 'Suspendu' %}<option value="reactiver">Réactiver le compte</option>{% endif %}
+                  {% if u.statut_compte == 'En attente' %}<option value="activer">Activer sans vérification</option>{% endif %}
+                  <option value="deverrouiller">Déverrouiller la connexion</option>
+                  {% if u.totp_secret %}<option value="reinitialiser_2fa">Réinitialiser la 2FA</option>{% endif %}
+                </select></label>
+                <label>Motif <input name="motif_intervention" required minlength="10" class="motif-input"></label>
+                <button class="btn sm block">Appliquer</button>
+              </form>
+            </div></details>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
+{% endblock %}

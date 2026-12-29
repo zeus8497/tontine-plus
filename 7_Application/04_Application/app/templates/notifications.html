@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Notifications{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Notifications</h1><p>Rappels, versements, litiges et annonces.</p></div>
+  <div class="actions">
+    <a class="btn {{ 'secondary' if filtre else 'ghost' }} sm" href="{{ url_for('main.notifications') }}">Toutes</a>
+    <a class="btn {{ 'ghost' if filtre else 'secondary' }} sm" href="{{ url_for('main.notifications', filtre='non-lues') }}">Non lues</a>
+    <form method="post" action="{{ url_for('main.tout_lire') }}" class="inline">{{ m.csrf() }}<button class="btn sm">Tout marquer comme lu</button></form>
+  </div>
+</div>
+<section class="card">
+  {% if notifs %}
+  <ul class="list">
+  {% for n in notifs %}
+    <li class="{{ '' if n.est_lue else 'unread' }}">
+      <span class="avatar sm">{{ m.icon({'Retard':'alert','Versement':'cash','Litige':'scale','Prêt':'loan','Annonce':'megaphone','Rappel échéance':'clock'}.get(n.type_notif, 'bell'), 'ico') }}</span>
+      <div><strong>{{ n.type_notif }}</strong> <span class="chip">{{ n.canal }}</span><div>{{ n.message }}</div></div>
+      <span class="meta">{{ n.date_envoi|relatif }}</span></li>
+  {% endfor %}
+  </ul>
+  {% else %}{% call m.empty('bell', 'Aucune notification') %}{% endcall %}{% endif %}
+</section>
+{% endblock %}

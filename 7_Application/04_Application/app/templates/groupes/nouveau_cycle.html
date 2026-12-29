@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Nouveau cycle · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <a href="{{ url_for('groupes.cycles', id_groupe=g_.id_groupe) }}">Cycles</a> / <strong>Nouveau</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<form method="post" class="grid g-2-1">
+  {{ m.csrf() }}
+  <section class="card">
+    <div class="card-head"><div><h2>Paramètres du cycle</h2><p>L'échéancier, les tours et toutes les cotisations sont générés automatiquement.</p></div></div>
+    <div class="card-body">
+      <label>Libellé <input name="libelle" required maxlength="100" placeholder="Cycle 2027"></label>
+      <div class="row">
+        <label>Cotisation par tour (FCFA) <input name="montant_cotisation" type="number" min="100" max="10000000" step="100" required></label>
+        <label>Fréquence <select name="frequence">{% for f in frequences %}<option {{ 'selected' if f == 'Mensuelle' }}>{{ f }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="row">
+        <label>Première échéance <input name="date_debut" type="date" required></label>
+        <label>Pénalité de retard (% par jour) <input name="taux_penalite_jour" type="number" min="0" max="5" step="0.1" value="0.5"></label>
+      </div>
+      <label>Attribution du pot <select name="mode_attribution">{% for mo in modes %}<option>{{ mo }}</option>{% endfor %}</select>
+        <span class="hint">Tirage au sort : ordre aléatoire cryptographiquement sûr, enregistré au lancement.</span></label>
+      {% if a.intervention %}<label>Motif de l'intervention {{ m.motif(a) }}</label>{% endif %}
+      <button class="btn lg">Créer le cycle</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Participants</h2><p>Un tour par participant.</p></div></div>
+    <div class="card-body">
+      {% for mb in membres %}
+      <label class="choice"><input type="checkbox" name="participants" value="{{ mb.id_adhesion }}" checked> {{ mb.prenom }} {{ mb.nom }} <span class="muted small">· score {{ mb.score_fiabilite|int }}</span></label>
+      {% else %}<p class="muted">Ajoutez d'abord des participants.</p>{% endfor %}
+    </div>
+  </section>
+</form>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="font-size:12px;color:#6b7280;margin:0 0 6px;">{{ groupe }}</p>
+<h1 style="font-size:20px;margin:0 0 12px;">{{ titre }}</h1>
+<p>Bonjour {{ prenom }},</p>
+<p style="white-space:pre-line;">{{ contenu }}</p>
+<p><a href="{{ base_url }}" style="color:#0e7c66;font-weight:600;">Ouvrir Tontine+</a></p>{% endblock %}

@@ -1,0 +1,84 @@
+# Production : HTTPS automatique (Caddy + Let's Encrypt), Redis pour le limiteur de débit,
+# aucune donnée de démonstration, base jamais exposée.
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d
+# Prérequis : DNS de $DOMAIN pointant vers le serveur, ports 80 et 443 ouverts, .env rempli (voir .env.example).
+name: tontineplus-prod
+
+x-app: &app
+  image: ${IMAGE:-tontineplus:1.0.0}
+  build:
+    context: ..
+    dockerfile: 04_Application/Dockerfile
+  restart: always
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    PUBLIC_BASE_URL: https://${DOMAIN}
+    HTTPS: "true"
+    LOAD_DEMO_DATA: "false"
+    RATELIMIT_STORAGE_URI: redis://redis:6379
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  web:
+    <<: *app
+    command: ["web"]
+    expose:
+      - "8000"
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    healthcheck:
+      disable: true
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

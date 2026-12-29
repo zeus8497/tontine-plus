@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Paramètres · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Paramètres</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><h2>Informations générales</h2></div>
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        <label>Nom <input name="nom" required maxlength="100" value="{{ g_.nom }}"></label>
+        <label>Type <select name="type_groupe">{% for t in types %}<option {{ 'selected' if t == g_.type_groupe }}>{{ t }}</option>{% endfor %}</select></label>
+        <label>Description <textarea name="description" rows="5" maxlength="2000">{{ g_.description or '' }}</textarea></label>
+        {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+        <button class="btn">Enregistrer</button>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Règlement intérieur</h2><p>Chaque nouvelle version est conservée.</p></div></div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('groupes.ajouter_reglement', id_groupe=g_.id_groupe) }}" class="inline-form">
+        {{ m.csrf() }}{{ m.motif(a) }}
+        <input name="fichier_url" type="url" class="grow" required placeholder="https://… lien du document">
+        <button class="btn secondary">Publier</button>
+      </form>
+      <table class="mt"><thead><tr><th>Version</th><th>Adopté le</th><th>Document</th></tr></thead><tbody>
+      {% for r in reglements %}<tr><td>v{{ r.version }}</td><td>{{ r.date_adoption|date }}</td><td><a href="{{ r.fichier_url }}" rel="noopener noreferrer" target="_blank">Ouvrir</a></td></tr>
+      {% else %}<tr><td colspan="3" class="muted">Aucun règlement publié.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><div><h2>Exports</h2><p>Fichiers CSV compatibles Excel, journalisés.</p></div></div>
+  <div class="card-body actions">
+    <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='membres') }}">{{ m.icon('download') }}Participants</a>
+    <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='cotisations') }}">{{ m.icon('download') }}Cotisations</a>
+    <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='transactions') }}">{{ m.icon('download') }}Transactions</a>
+  </div>
+</section>
+{% endblock %}

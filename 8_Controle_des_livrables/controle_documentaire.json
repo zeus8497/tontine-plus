@@ -1,0 +1,18 @@
+{
+  "entites": 18,
+  "associations": 36,
+  "fichiers_originaux_identiques": 113,
+  "fichiers_originaux_actualises": [
+    "14_Tontine+/2_MCD/14_Tontine+_MCD.png",
+    "14_Tontine+/LISEZMOI.txt"
+  ],
+  "documents_ajoutes": {
+    "14_Tontine+_Matrice_de_couverture.docx": 2,
+    "14_Tontine+_Atlas_MCD_Merise.docx": 7,
+    "14_Tontine+_Presentation_synthetique.docx": 8,
+    "14_Tontine+_Scenarios_utilisateurs.docx": 11,
+    "14_Tontine+_Contexte_et_flux.docx": 2,
+    "14_Tontine+_Cardinalites_et_coherence.docx": 5
+  },
+  "tests_applicatifs_rejoues": false
+}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Vérifiez votre boîte mail{% endblock %}
+{% block contenu_auth %}
+<div class="empty">{{ m.icon('mail') }}
+  <h1>Vérifiez votre boîte mail</h1>
+  <p class="lead">Si l'adresse <strong>{{ email }}</strong> correspond à un compte en attente, un lien de confirmation vient d'y être envoyé. Il est valable 48 heures.</p>
+  <p class="muted small">Pensez à regarder dans les courriers indésirables.</p>
+  <p><a class="btn secondary" href="{{ url_for('auth.renvoyer_verification') }}">Renvoyer le lien</a>
+     <a class="btn" href="{{ url_for('auth.login') }}">Aller à la connexion</a></p>
+</div>
+{% endblock %}

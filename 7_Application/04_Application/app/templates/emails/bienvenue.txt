@@ -1,0 +1,6 @@
+Bonjour {{ prenom }},
+
+Votre compte {{ plateforme }} est actif. Connectez-vous ici : {{ lien }}
+
+Conseil : activez la double authentification depuis votre profil.
+— L'équipe {{ plateforme }}

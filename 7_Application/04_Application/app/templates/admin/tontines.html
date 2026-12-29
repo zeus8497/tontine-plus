@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Toutes les tontines{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Toutes les tontines</h1><p>{{ tontines|length }} tontine(s). Indice de santé = ponctualité et recouvrement, moins 5 points par litige ouvert.</p></div>
+  <div class="actions"><a class="btn secondary" href="{{ url_for('admin.exporter', quoi='tontines') }}">{{ m.icon('download') }}Exporter</a></div>
+</div>
+<section class="card">
+  <div class="card-head">
+    <form class="inline-form" method="get">
+      <input name="q" value="{{ q }}" placeholder="Rechercher une tontine" aria-label="Rechercher">
+      <select name="statut" aria-label="Statut"><option value="">Tous les statuts</option>{% for s in ('Actif', 'Suspendu', 'Dissous') %}<option {{ 'selected' if s == statut }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn secondary sm">{{ m.icon('search') }}Filtrer</button>
+    </form>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tontine</th><th>Admin(s)</th><th class="num">Membres</th><th class="num">Caisse</th><th class="num">Volume</th><th>Ponctualité</th><th>Santé</th><th>Statut</th><th class="right">Intervention</th></tr></thead>
+      <tbody>
+      {% for t in tontines %}
+      <tr><td><a href="{{ url_for('groupes.voir', id_groupe=t.id_groupe) }}"><strong>{{ t.nom }}</strong></a><div class="muted small">{{ t.type_groupe }} · créée le {{ t.date_creation|date }}</div></td>
+        <td class="small">{{ t.admins or '–' }}</td>
+        <td class="num">{{ t.membres }}</td><td class="num">{{ t.solde|fcfa }}</td><td class="num">{{ t.volume|compact }}</td>
+        <td>{{ t.ponctualite|pct if t.ponctualite is not none else '–' }}</td>
+        <td><div class="progress-line">{{ chart_jauge(t.sante) }}<span class="small">{{ t.sante|int }}</span></div></td>
+        <td>{{ m.badge(t.statut) }}</td>
+        <td class="right">
+          <details class="menu"><summary class="btn sm secondary">Agir</summary>
+            <div class="menu-panel">
+              <a href="{{ url_for('membres.liste', id_groupe=t.id_groupe) }}">Gérer les participants et les admins</a>
+              <a href="{{ url_for('groupes.finances', id_groupe=t.id_groupe) }}">Voir les finances</a>
+              <form method="post" action="{{ url_for('admin.statut_groupe', id_groupe=t.id_groupe) }}">
+                {{ m.csrf() }}
+                <label>Nouveau statut <select name="statut">{% for s in ('Actif', 'Suspendu', 'Dissous') %}<option {{ 'selected' if s == t.statut }}>{{ s }}</option>{% endfor %}</select></label>
+                <label>Motif <input name="motif_intervention" required minlength="10" class="motif-input"></label>
+                <button class="btn sm block">Appliquer</button>
+              </form>
+            </div></details>
+        </td></tr>
+      {% else %}<tr><td colspan="9" class="empty">Aucune tontine.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
+{% endblock %}

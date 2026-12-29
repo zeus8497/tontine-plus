@@ -1,0 +1,16 @@
+# Reverse proxy HTTPS : certificat Let's Encrypt obtenu et renouvelé automatiquement.
+# Les en-têtes de sécurité (CSP, HSTS, X-Frame-Options...) sont posés par l'application.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy web:8000 {
+		health_uri /sante
+		health_interval 30s
+	}
+	log {
+		output stdout
+		format json
+	}
+}

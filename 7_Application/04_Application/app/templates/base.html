@@ -1,0 +1,107 @@
+{% import "macros.html" as m %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c66">
+  <title>{% block titre %}Tontine+{% endblock %} · Tontine+</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_v }}">
+</head>
+<body>
+{% if user and session.get('totp_ok') %}
+<input type="checkbox" id="nav-toggle" class="hidden-input" aria-hidden="true">
+<div class="shell">
+  <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('main.tableau_de_bord') }}"><span class="brand-mark">T</span><span>Tontine<b>+</b></span></a>
+    {% set ep = request.endpoint or '' %}
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="{{ 'actif' if ep == 'main.tableau_de_bord' }}" href="{{ url_for('main.tableau_de_bord') }}">{{ m.icon('home') }}Tableau de bord</a>
+      <a class="{{ 'actif' if ep == 'groupes.liste' }}" href="{{ url_for('groupes.liste') }}">{{ m.icon('grid') }}Mes tontines</a>
+      <a class="{{ 'actif' if ep == 'groupes.nouvelle' }}" href="{{ url_for('groupes.nouvelle') }}">{{ m.icon('plus') }}Créer une tontine</a>
+      <a class="{{ 'actif' if ep == 'main.notifications' }}" href="{{ url_for('main.notifications') }}">{{ m.icon('bell') }}Notifications{% if nb_non_lues %}<span class="pastille">{{ nb_non_lues }}</span>{% endif %}</a>
+    </nav>
+    {% if mes_tontines %}
+    <div class="nav-section">
+      <div class="nav-title">Mes tontines</div>
+      <nav class="nav">
+        {% for t in mes_tontines %}
+        <a class="{{ 'actif' if request.view_args and request.view_args.get('id_groupe') == t.id_groupe }}" href="{{ url_for('groupes.voir', id_groupe=t.id_groupe) }}"><span class="dot"></span>{{ t.nom|truncate(22, True, '…') }}<span class="role">{{ t.role_groupe }}</span></a>
+        {% endfor %}
+      </nav>
+    </div>
+    {% endif %}
+    {% if est_super_admin %}
+    <div class="nav-section">
+      <div class="nav-title">Plateforme</div>
+      <nav class="nav">
+        <a class="{{ 'actif' if ep == 'admin.index' }}" href="{{ url_for('admin.index') }}">{{ m.icon('chart') }}Pilotage</a>
+        <a class="{{ 'actif' if ep == 'admin.tontines' }}" href="{{ url_for('admin.tontines') }}">{{ m.icon('grid') }}Toutes les tontines</a>
+        <a class="{{ 'actif' if ep == 'admin.utilisateurs' }}" href="{{ url_for('admin.utilisateurs') }}">{{ m.icon('users') }}Utilisateurs</a>
+        <a class="{{ 'actif' if ep == 'admin.litiges' }}" href="{{ url_for('admin.litiges') }}">{{ m.icon('scale') }}Litiges</a>
+        <a class="{{ 'actif' if ep == 'admin.annonces' }}" href="{{ url_for('admin.annonces') }}">{{ m.icon('megaphone') }}Annonces</a>
+        <a class="{{ 'actif' if ep == 'admin.emails' }}" href="{{ url_for('admin.emails') }}">{{ m.icon('mail') }}E-mails</a>
+        <a class="{{ 'actif' if ep == 'admin.audit' }}" href="{{ url_for('admin.audit') }}">{{ m.icon('shield') }}Journal d'audit</a>
+      </nav>
+    </div>
+    {% endif %}
+    <div class="sidebar-foot">
+      {% if mode_paiement == 'sandbox' %}<div class="env">Environnement de test : les paiements Wave et Orange Money sont simulés.</div>{% endif %}
+      <div class="muted small">Tontine+ v{{ version }}</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="icon-btn burger" aria-label="Ouvrir le menu">{{ m.icon('menu') }}</label>
+      <div class="crumbs">{% block crumbs %}<strong>{{ self.titre() }}</strong>{% endblock %}</div>
+      <div class="topbar-actions">
+        <a class="icon-btn" href="{{ url_for('main.notifications') }}" aria-label="Notifications">{{ m.icon('bell') }}{% if nb_non_lues %}<span class="badge-dot">{{ nb_non_lues if nb_non_lues < 100 else '99+' }}</span>{% endif %}</a>
+        <details class="menu">
+          <summary><span class="avatar sm">{{ initiales(user.prenom, user.nom) }}</span><span class="small">{{ user.prenom }}</span></summary>
+          <div class="menu-panel">
+            <div class="head"><strong>{{ user.prenom }} {{ user.nom }}</strong><div class="muted small">{{ user.email or user.telephone }}</div>
+              {% if est_super_admin %}<span class="badge b-violet">Super admin</span>{% endif %}</div>
+            <a href="{{ url_for('main.profil') }}">Mon profil</a>
+            <a href="{{ url_for('main.profil') }}#securite">Sécurité</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">{{ m.csrf() }}<button type="submit">Se déconnecter</button></form>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+      <div class="flashes" role="status">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>
+      {% endif %}{% endwith %}
+      {% block contenu %}<section class="card"><div class="card-body auth-inline">{{ self.contenu_auth() }}</div></section>{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+{% block page %}
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="brand" href="{{ url_for('main.accueil') }}"><span class="brand-mark">T</span><span>Tontine<b>+</b></span></a>
+    <h2>{% block aside_titre %}Vos tontines, transparentes et sans cahier.{% endblock %}</h2>
+    <p>Cotisations, tours, pots et prêts suivis en temps réel. Paiement par Wave ou Orange Money, chaque franc tracé.</p>
+    <ul>
+      <li>Échéancier et tirage au sort automatiques</li>
+      <li>Relances et pénalités sans discussion</li>
+      <li>Score de fiabilité pour chaque membre</li>
+      <li>Journal d'audit infalsifiable</li>
+    </ul>
+    <p class="small">© {{ 2026 }} Tontine+ · Dakar</p>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+      <div class="flashes" role="status">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>
+      {% endif %}{% endwith %}
+      {% block contenu_public %}{% block contenu_auth %}{% endblock %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% endif %}
+</body>
+</html>

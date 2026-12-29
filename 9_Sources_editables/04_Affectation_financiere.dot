@@ -1,0 +1,17 @@
+graph G {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.75", splines=polyline, outputorder=edgesfirst];
+node [fontname="DejaVu Sans", fontsize=13]; edge [fontname="DejaVu Sans", fontsize=11, color="#7A8B8C", penwidth=1.1];
+cotisation [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>COTISATION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_cotisation</U></TD></TR><TR><TD ALIGN="LEFT">montant_du</TD></TR><TR><TD ALIGN="LEFT">montant_paye</TD></TR><TR><TD ALIGN="LEFT">date_paiement</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+penalite [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>PENALITE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_penalite</U></TD></TR><TR><TD ALIGN="LEFT">motif</TD></TR><TR><TD ALIGN="LEFT">montant</TD></TR><TR><TD ALIGN="LEFT">date_calcul</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+pret [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>PRET</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_pret</U></TD></TR><TR><TD ALIGN="LEFT">montant</TD></TR><TR><TD ALIGN="LEFT">taux_interet</TD></TR><TR><TD ALIGN="LEFT">date_demande</TD></TR><TR><TD ALIGN="LEFT">date_octroi</TD></TR><TR><TD ALIGN="LEFT">date_echeance</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+tour [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>TOUR</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_tour</U></TD></TR><TR><TD ALIGN="LEFT">numero</TD></TR><TR><TD ALIGN="LEFT">date_echeance</TD></TR><TR><TD ALIGN="LEFT">montant_prevu</TD></TR><TR><TD ALIGN="LEFT">montant_verse</TD></TR><TR><TD ALIGN="LEFT">date_versement</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+transaction_fin [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>TRANSACTION_FIN</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_transaction</U></TD></TR><TR><TD ALIGN="LEFT">sens</TD></TR><TR><TD ALIGN="LEFT">mode_paiement</TD></TR><TR><TD ALIGN="LEFT">reference_operateur</TD></TR><TR><TD ALIGN="LEFT">montant</TD></TR><TR><TD ALIGN="LEFT">date_heure</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+a15 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="régler"];
+cotisation -- a15 [taillabel="0,n",labeldistance=1.6]; a15 -- transaction_fin [headlabel="0,1",labeldistance=1.6];
+a16 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="verser"];
+tour -- a16 [taillabel="0,n",labeldistance=1.6]; a16 -- transaction_fin [headlabel="0,1",labeldistance=1.6];
+a17 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="mouvementer"];
+pret -- a17 [taillabel="0,n",labeldistance=1.6]; a17 -- transaction_fin [headlabel="0,1",labeldistance=1.6];
+a18 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="payer"];
+penalite -- a18 [taillabel="0,n",labeldistance=1.6]; a18 -- transaction_fin [headlabel="0,1",labeldistance=1.6];
+}

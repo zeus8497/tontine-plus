@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Journal d'audit{% endblock %}
+{% block contenu %}
+<div class="page-head"><div><h1>Journal d'audit</h1><p>Ajout seul : ni modification ni suppression possible, même par le super admin. Les interventions sont surlignées.</p></div></div>
+<section class="card">
+  <div class="card-head">
+    <form class="inline-form" method="get">
+      <select name="action" aria-label="Action"><option value="">Toutes les actions</option>
+        {% for x in ('INSERT', 'UPDATE', 'DELETE', 'LOGIN', 'LOGIN_ECHEC', 'LOGOUT', 'EXPORT', 'INTERVENTION') %}<option {{ 'selected' if f.action == x }}>{{ x }}</option>{% endfor %}</select>
+      <input name="table" value="{{ f.table }}" placeholder="Table" aria-label="Table">
+      <input name="uid" value="{{ f.uid }}" placeholder="N° utilisateur" aria-label="Utilisateur">
+      <button class="btn secondary sm">Filtrer</button>
+    </form>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Table</th><th>Ligne</th><th>Motif</th><th>Détail</th></tr></thead>
+      <tbody>{% for j in rows %}
+        <tr class="{{ 'intervention' if j.action == 'INTERVENTION' }}"><td class="nowrap">{{ j.date_heure|date('%d/%m/%Y %H:%M:%S') }}</td>
+          <td>{{ (j.prenom ~ ' ' ~ j.nom) if j.prenom else '–' }}</td><td><span class="chip">{{ j.action }}</span></td>
+          <td>{{ j.table_cible or '–' }}</td><td>{{ j.id_ligne or '–' }}</td><td class="small">{{ j.motif or '' }}</td>
+          <td class="json">{{ (j.nouvelle_valeur or j.ancienne_valeur or '')|string|truncate(140) }}</td></tr>
+      {% else %}<tr><td colspan="7" class="empty">Aucune entrée.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {{ m.pagination(page, rows|length, 50, 'admin.audit', **f) }}
+  </div>
+</section>
+{% endblock %}

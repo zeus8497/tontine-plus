@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Gérez vos tontines en toute confiance{% endblock %}
+{% block page %}
+<div class="landing">
+  <nav class="lnav">
+    <a class="brand" href="{{ url_for('main.accueil') }}"><span class="brand-mark">T</span><span>Tontine<b>+</b></span></a>
+    <div class="links">
+      <a class="btn ghost" href="{{ url_for('auth.login') }}">Se connecter</a>
+      <a class="btn" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+    </div>
+  </nav>
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Wave · Orange Money · Espèces</span>
+      <h1>La tontine, <em>sans cahier</em> ni malentendu.</h1>
+      <p class="lead">Tontine+ automatise l'échéancier, encaisse les cotisations par mobile money, verse le pot au bon bénéficiaire et garde une trace infalsifiable de chaque franc.</p>
+      <div class="actions">
+        <a class="btn lg" href="{{ url_for('auth.inscription') }}">Commencer gratuitement</a>
+        <a class="btn secondary lg" href="{{ url_for('auth.login') }}">J'ai déjà un compte</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="small">Natt des commerçantes · Tour 4 / 4</div>
+      <div class="big">200 000 FCFA</div>
+      <div class="small">Pot du mois, versé le 31 décembre</div>
+      <div class="mini"><div class="row-between"><span>Cotisations réglées</span><strong>3 / 4</strong></div></div>
+      <div class="mini"><div class="row-between"><span>Ponctualité du groupe</span><strong>92 %</strong></div></div>
+      <div class="mini"><div class="row-between"><span>Prochain paiement</span><strong>Wave · 50 000</strong></div></div>
+    </div>
+  </section>
+  <section class="stats-band">
+    <div><strong>{{ chiffres.tontines }}</strong><span class="muted">tontines actives</span></div>
+    <div><strong>{{ chiffres.membres }}</strong><span class="muted">membres inscrits</span></div>
+    <div><strong>{{ chiffres.volume|fcfa }}</strong><span class="muted">cotisations encaissées</span></div>
+  </section>
+  <section class="features">
+    <div class="inner">
+      <h2>Tout ce qu'il faut pour une tontine sereine</h2>
+      <p class="sub">Pour les natts, mutuelles, dahiras, associations et groupes d'épargne.</p>
+      <div class="grid g3">
+        <div class="feature"><div class="ico-box">{{ m.icon('cycle') }}</div><h3>Cycles automatiques</h3><p>Tirage au sort sécurisé ou ordre fixe, échéancier et cotisations générés en un clic.</p></div>
+        <div class="feature"><div class="ico-box">{{ m.icon('wallet') }}</div><h3>Paiement mobile</h3><p>Wave et Orange Money intégrés, confirmation vérifiée auprès de l'opérateur.</p></div>
+        <div class="feature"><div class="ico-box">{{ m.icon('chart') }}</div><h3>Tableaux de bord</h3><p>Caisse, recouvrement, ponctualité et courbes par tontine et pour l'ensemble de vos groupes.</p></div>
+        <div class="feature"><div class="ico-box">{{ m.icon('bell') }}</div><h3>Relances et pénalités</h3><p>Rappels par e-mail et dans l'application, pénalités calculées sans discussion.</p></div>
+        <div class="feature"><div class="ico-box">{{ m.icon('loan') }}</div><h3>Prêts internes</h3><p>Demandes, décision du trésorier, remboursements et score de fiabilité.</p></div>
+        <div class="feature"><div class="ico-box">{{ m.icon('shield') }}</div><h3>Sécurité</h3><p>Double authentification, journal d'audit en ajout seul, transactions immuables.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="cta">
+    <h2>Lancez votre tontine en 2 minutes</h2>
+    <p class="muted">Créez le groupe, invitez les membres par e-mail, lancez le premier cycle.</p>
+    <a class="btn lg" href="{{ url_for('auth.inscription') }}">Créer mon compte</a>
+  </section>
+  <footer class="lfoot">© 2026 Tontine+ · Dakar, Sénégal · Données protégées conformément à la loi 2008-12</footer>
+</div>
+{% endblock %}

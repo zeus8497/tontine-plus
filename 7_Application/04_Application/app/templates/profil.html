@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Mon profil{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div class="group-head"><span class="avatar lg">{{ initiales(user.prenom, user.nom) }}</span>
+    <div><h1>{{ user.prenom }} {{ user.nom }}</h1><p>Membre depuis le {{ user.date_inscription|date_longue }} · {{ m.badge(palier) }}</p></div></div>
+</div>
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><h2>Informations personnelles</h2></div>
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        <div class="row">
+          <label>Prénom <input name="prenom" required maxlength="80" value="{{ user.prenom }}"></label>
+          <label>Nom <input name="nom" required maxlength="60" value="{{ user.nom }}"></label>
+        </div>
+        <label>E-mail <input name="email" type="email" required maxlength="120" value="{{ user.email or '' }}">
+          <span class="hint">{% if user.email and user.email_verifie_le %}Adresse confirmée le {{ user.email_verifie_le|date_longue }}.{% elif user.email %}Adresse non confirmée.{% else %}Ajoutez une adresse pour recevoir les rappels.{% endif %}</span></label>
+        <div class="row">
+          <label>Téléphone <input value="{{ user.telephone }}" disabled><span class="hint">Identifiant : contactez le support pour le changer.</span></label>
+          <label>Commune <input name="commune" required maxlength="80" value="{{ user.commune }}"></label>
+        </div>
+        <button class="btn">Enregistrer</button>
+      </form>
+      {% if user.email and not user.email_verifie_le %}
+      <form method="post" action="{{ url_for('main.renvoyer_confirmation') }}" class="inline">{{ m.csrf() }}<button class="link-btn small">Renvoyer le lien de confirmation</button></form>
+      {% endif %}
+    </div>
+  </section>
+  <section class="card" id="securite">
+    <div class="card-head"><h2>Sécurité</h2></div>
+    <div class="card-body">
+      <dl class="props">
+        <dt>Double authentification</dt><dd>{% if user.totp_secret %}{{ m.badge('Actif') }}{% else %}Désactivée · <a href="{{ url_for('auth.totp_activation') }}">l'activer</a>{% endif %}</dd>
+        <dt>Connexion Google</dt><dd>{{ 'Liée' if user.google_sub else 'Non liée' }}</dd>
+        <dt>Vérification d'identité</dt><dd>{{ m.badge(user.statut_kyc) }}</dd>
+      </dl>
+      <h3 class="mt">Changer de mot de passe</h3>
+      <form method="post" action="{{ url_for('auth.changer_mot_de_passe') }}">
+        {{ m.csrf() }}
+        <label>Mot de passe actuel <input type="password" name="actuel" required autocomplete="current-password"></label>
+        <div class="row">
+          <label>Nouveau <input type="password" name="nouveau" required minlength="10" autocomplete="new-password"></label>
+          <label>Confirmation <input type="password" name="confirmation" required minlength="10" autocomplete="new-password"></label>
+        </div>
+        <button class="btn secondary">Modifier le mot de passe</button>
+      </form>
+    </div>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><div><h2>Historique du score de fiabilité</h2><p>Score actuel : <strong>{{ user.score_fiabilite|round(0)|int }} / 100</strong></p></div></div>
+  <div class="card-body flush">
+    {% if mouvements %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Événement</th><th class="num">Variation</th><th class="num">Score après</th></tr></thead>
+      <tbody>{% for mv in mouvements %}<tr><td>{{ mv.date_mouvement|date('%d/%m/%Y %H:%M') }}</td><td>{{ mv.source }}</td>
+        <td class="num {{ 'pos' if mv.variation > 0 else 'neg' }}">{{ '%+d'|format(mv.variation|int) }}</td><td class="num">{{ mv.score_apres|int }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{% call m.empty('trend', 'Aucun mouvement', 'Votre score évoluera avec vos paiements.') %}{% endcall %}{% endif %}
+  </div>
+</section>
+{% endblock %}

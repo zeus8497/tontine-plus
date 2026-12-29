@@ -1,0 +1,7 @@
+Bonjour {{ prenom }},
+
+Pour choisir un nouveau mot de passe (lien valable 1 heure, à usage unique) :
+{{ lien }}
+
+Vous n'avez rien demandé ? Ignorez ce message.
+— L'équipe {{ plateforme }}

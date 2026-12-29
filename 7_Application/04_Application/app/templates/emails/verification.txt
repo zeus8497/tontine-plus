@@ -1,0 +1,7 @@
+Bonjour {{ prenom }},
+
+Merci de votre inscription sur {{ plateforme }}. Confirmez votre adresse pour activer votre compte (lien valable 48 heures) :
+{{ lien }}
+
+Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.
+— L'équipe {{ plateforme }}

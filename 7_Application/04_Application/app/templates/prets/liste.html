@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Prêts · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Prêts</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>{{ 'Prêts de la tontine' if a.gestion else 'Mes prêts' }}</h2><p>Le trésorier ou l'admin accorde ou refuse chaque demande.</p></div></div>
+    <div class="card-body flush">
+      {% if prets %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Emprunteur</th><th class="num">Montant</th><th>Remboursement</th><th>Échéance</th><th>Statut</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+        {% for p in prets %}
+        <tr><td>{{ m.person(p.prenom, p.nom, 'score ' ~ (p.score_fiabilite|int), 'sm') }}</td>
+          <td class="num">{{ p.montant|fcfa }}<div class="muted small">à rendre {{ p.total_du|fcfa }}</div></td>
+          <td><div class="progress-line">{{ chart_jauge(100 * p.rembourse / p.total_du if p.total_du else 0, statut=False) }}<span class="small">{{ p.rembourse|fcfa }}</span></div></td>
+          <td class="nowrap">{{ p.date_echeance|date if p.date_echeance else '–' }}</td><td>{{ m.badge(p.statut) }}</td>
+          <td class="right">
+            {% if p.statut == 'Demandé' and a.gestion %}
+            <details class="menu"><summary class="btn sm">Décider</summary>
+              <div class="menu-panel">
+                <form method="post" action="{{ url_for('prets.decision', id_groupe=g_.id_groupe, id_pret=p.id_pret) }}">
+                  {{ m.csrf() }}{{ m.motif(a) }}
+                  <label>Décaissement <select name="mode_paiement"><option>Espèces</option><option>Wave</option><option>Orange Money</option></select></label>
+                  <label>Référence <input name="reference" maxlength="60" placeholder="Réf. du transfert"></label>
+                  <div class="actions"><button class="btn sm" name="decision" value="accorder">Accorder</button>
+                    <button class="btn sm danger" name="decision" value="refuser">Refuser</button></div>
+                </form>
+              </div></details>
+            {% endif %}
+            {% if p.statut in ('En remboursement', 'En défaut') and p.id_utilisateur == uid %}
+            <a class="btn sm" href="{{ url_for('paiements.payer', type_objet='pret', id_objet=p.id_pret) }}">Rembourser</a>
+            {% endif %}
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}{% call m.empty('loan', 'Aucun prêt', 'Les prêts internes sont financés par la caisse de la tontine.') %}{% endcall %}{% endif %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Demander un prêt</h2><p>Caisse disponible : <strong>{{ solde|fcfa }}</strong></p></div></div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('prets.demander', id_groupe=g_.id_groupe) }}">
+        {{ m.csrf() }}
+        <label>Montant (FCFA) <input name="montant" type="number" min="1000" step="500" required></label>
+        <label>Durée (jours) <input name="duree_jours" type="number" min="7" max="365" value="90" required></label>
+        <p class="small muted">Intérêt de 5 % sur la durée. Un score de fiabilité d'au moins 40 est requis.</p>
+        {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+        <button class="btn block">Envoyer la demande</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

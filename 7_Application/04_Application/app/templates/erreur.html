@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}<div class="card"><div class="empty">{{ m.icon('alert') }}<h1>{{ code }}</h1><p class="lead">{{ titre }}.</p>
+  <p><a class="btn" href="{{ url_for('main.tableau_de_bord') }}">Retour au tableau de bord</a></p></div></div>{% endblock %}
+{% block contenu_auth %}<div class="empty">{{ m.icon('alert') }}<h1>{{ code }}</h1><p class="lead">{{ titre }}.</p>
+  <p><a class="btn" href="{{ url_for('main.accueil') }}">Retour à l'accueil</a></p></div>{% endblock %}

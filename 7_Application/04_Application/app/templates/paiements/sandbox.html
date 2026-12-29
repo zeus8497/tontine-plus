@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Opérateur de test{% endblock %}
+{% block contenu %}
+<section class="card"><div class="empty">
+  <div class="callout warn">Environnement de test : aucun argent réel n'est débité.</div>
+  <span class="pay-option"><span class="logo {{ 'wave' if s.mode_paiement == 'Wave' else 'om' }}">{{ 'W' if s.mode_paiement == 'Wave' else 'OM' }}</span>{{ s.mode_paiement }}</span>
+  <h1>{{ s.montant|fcfa }}</h1>
+  <p class="small muted">Session <code>{{ s.session_externe }}</code></p>
+  {% if s.statut == 'Initiée' %}
+  <form method="post" class="actions">
+    {{ m.csrf() }}
+    <button class="btn lg" name="resultat" value="succes">Valider le paiement</button>
+    <button class="btn lg danger" name="resultat" value="echec">Refuser</button>
+  </form>
+  {% else %}<p>Cette session est déjà traitée ({{ s.statut }}).</p>{% endif %}
+</div></section>
+{% endblock %}

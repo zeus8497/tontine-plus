@@ -1,0 +1,33 @@
+digraph C {
+graph [rankdir=LR,bgcolor=white,pad=0.2,nodesep=0.5,ranksep=1.1];
+node [shape=box,style="rounded,filled",fillcolor="#F3F5F5",color="#84918F",fontname="DejaVu Sans",fontsize=13];edge [fontname="DejaVu Sans",fontsize=10,color="#667A77"];
+s [label="TONTINE+
+Comptes et adhésions
+Cycles et cotisations
+Caisse, prêts et litiges
+Audit et notifications
+Planificateur interne",fillcolor="#0E7C66",fontcolor=white];
+u [label="Membre / visiteur"];a [label="Admin de tontine
+Trésorier / secrétaire"];sa [label="Super administrateur
+Support habilité"];
+p [label="Wave / Orange Money
+Sandbox en démonstration"];g [label="Google
+Identité OAuth"];m [label="Service de messagerie
+Mailpit en démonstration"];
+u -> s [label="Inscription, demandes,
+paiement, litige"];s -> u [label="Échéances, reçus,
+score et décisions"];
+a -> s [label="Membres, cycle,
+versements, décisions"];s -> a [label="KPI, retards,
+journal financier"];
+sa -> s [label="Contrôle et intervention
+avec motif"];s -> sa [label="Audit, alertes,
+état des tontines"];
+s -> p [label="Session et vérification
+du paiement"];p -> s [label="URL, référence,
+notification et statut"];
+s -> g [label="Demande d’authentification"];g -> s [label="Identité authentifiée"];
+s -> m [label="Vérification, invitation,
+relance, réinitialisation"];m -> s [label="Résultat de remise
+ou erreur SMTP"];
+}

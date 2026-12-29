@@ -1,0 +1,8 @@
+Bonjour {{ prenom }},
+
+{{ auteur }} vous a ajouté(e) à la tontine « {{ groupe }} » sur {{ plateforme }}.
+Choisissez votre mot de passe pour activer votre compte (lien valable 7 jours) :
+{{ lien }}
+
+Vous ne connaissez pas cette tontine ? Ignorez ce message.
+— L'équipe {{ plateforme }}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Renvoyer la confirmation{% endblock %}
+{% block contenu_auth %}
+<h1>Renvoyer le lien de confirmation</h1>
+<p class="lead">Saisissez l'adresse utilisée lors de l'inscription.</p>
+<form method="post">
+  {{ m.csrf() }}
+  <label>E-mail <input name="email" type="email" required autocomplete="email" autofocus></label>
+  <button class="btn block lg">Envoyer</button>
+</form>
+<p class="auth-foot"><a href="{{ url_for('auth.login') }}">Retour à la connexion</a></p>
+{% endblock %}

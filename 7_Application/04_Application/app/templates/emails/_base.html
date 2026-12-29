@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{ plateforme }}</title></head>
+<body style="margin:0;padding:0;background:#f6f7f9;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f7f9;padding:32px 12px;">
+  <tr><td align="center">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;">
+      <tr><td style="padding:24px 32px 0;">
+        <span style="display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:9px;background:#0e7c66;color:#fff;font-weight:800;">T</span>
+        <span style="font-size:18px;font-weight:750;vertical-align:middle;margin-left:8px;">Tontine<span style="color:#0e7c66;">+</span></span>
+      </td></tr>
+      <tr><td style="padding:20px 32px 8px;font-size:15px;line-height:1.6;">
+        {% block corps %}{% endblock %}
+      </td></tr>
+      {% if lien is defined and lien %}
+      <tr><td style="padding:8px 32px 8px;">
+        <a href="{{ lien }}" style="display:inline-block;background:#0e7c66;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px;">{% block bouton %}Ouvrir Tontine+{% endblock %}</a>
+        <p style="font-size:12px;color:#6b7280;margin:14px 0 0;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><span style="word-break:break-all;">{{ lien }}</span></p>
+      </td></tr>
+      {% endif %}
+      <tr><td style="padding:20px 32px 28px;font-size:12px;color:#6b7280;border-top:1px solid #eef0f3;">
+        {% block note %}{% endblock %}
+        Vous recevez cet e-mail car vous avez un compte {{ plateforme }}. Besoin d'aide ? <a href="mailto:{{ support }}" style="color:#0e7c66;">{{ support }}</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>

@@ -1,0 +1,6 @@
+Bonjour {{ prenom }},
+
+{{ auteur }} vous a ajouté(e) à la tontine « {{ groupe }} » avec le rôle {{ role }}.
+Voir la tontine : {{ lien }}
+
+— L'équipe {{ plateforme }}

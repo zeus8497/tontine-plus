@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Code de sécurité{% endblock %}
+{% block contenu_auth %}
+<h1>Vérification en deux étapes</h1>
+<p class="lead">Saisissez le code à 6 chiffres affiché par votre application d'authentification.</p>
+<form method="post">
+  {{ m.csrf() }}
+  <label>Code <input name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" required autocomplete="one-time-code" autofocus></label>
+  <button class="btn block lg">Valider</button>
+</form>
+{% endblock %}

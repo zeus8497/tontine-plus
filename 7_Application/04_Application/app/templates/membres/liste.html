@@ -1,0 +1,102 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Participants · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Participants</strong>{% endblock %}
+{% block contenu %}
+{% call m.entete_groupe(g_, a, onglet) %}
+  {% if a.gestion or a.role == 'Secrétaire' %}<a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='membres') }}">{{ m.icon('download') }}Exporter</a>{% endif %}
+  {% if a.admin %}<a class="btn" href="#ajouter">{{ m.icon('plus') }}Ajouter</a>{% endif %}
+{% endcall %}
+
+<div class="kpis">
+  {{ m.kpi('Participants actifs', compte.actifs) }}
+  {{ m.kpi('Invitations en attente', compte.invites, 'Compte non encore activé') }}
+  {% if vue != 'anciens' %}
+  {{ m.kpi('En retard', membres|selectattr('retards')|list|length, 'participant(s)') }}
+  {% endif %}
+</div>
+
+<div class="stack">
+  <section class="card">
+    <div class="card-head">
+      <div class="tabs" role="tablist">
+        <a class="{{ 'actif' if vue != 'anciens' }}" href="{{ url_for('membres.liste', id_groupe=g_.id_groupe) }}">Actifs</a>
+        <a class="{{ 'actif' if vue == 'anciens' }}" href="{{ url_for('membres.liste', id_groupe=g_.id_groupe, vue='anciens') }}">Anciens</a>
+      </div>
+      <form class="inline-form" method="get">
+        <input type="hidden" name="vue" value="{{ vue }}">
+        <input name="q" value="{{ q }}" placeholder="Nom, téléphone, e-mail" aria-label="Rechercher">
+        <select name="role" aria-label="Rôle"><option value="">Tous les rôles</option>{% for r in roles %}<option {{ 'selected' if r == role }}>{{ r }}</option>{% endfor %}</select>
+        <button class="btn secondary sm">{{ m.icon('search') }}Filtrer</button>
+      </form>
+    </div>
+    <div class="card-body flush">
+      {% if membres %}
+      <div class="table-wrap"><table>
+        {% if vue == 'anciens' %}
+        <thead><tr><th>Participant</th><th>Rôle</th><th>Entrée</th><th>Sortie</th><th></th></tr></thead>
+        <tbody>{% for mb in membres %}
+          <tr><td>{{ m.person(mb.prenom, mb.nom, mb.telephone, 'sm') }}</td><td>{{ mb.role_groupe }}</td><td>{{ mb.date_entree|date }}</td><td>{{ mb.date_sortie|date }}</td>
+            <td class="right">{% if a.admin %}<form method="post" class="inline-form" action="{{ url_for('membres.reintegrer', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.csrf() }}{{ m.motif(a) }}<button class="btn sm secondary">Réintégrer</button></form>{% endif %}</td></tr>
+        {% endfor %}</tbody>
+        {% else %}
+        <thead><tr><th>Participant</th><th>Rôle</th><th>Ponctualité</th><th class="num">Total versé</th><th>Situation</th><th></th></tr></thead>
+        <tbody>{% for mb in membres %}
+          <tr><td>{{ m.person(mb.prenom, mb.nom, mb.email or mb.telephone, 'sm') }}</td>
+            <td>{% if a.admin %}
+              <form method="post" class="inline-form" action="{{ url_for('membres.changer_role', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.csrf() }}{{ m.motif(a) }}
+                <select name="role_groupe" aria-label="Rôle de {{ mb.prenom }}">{% for r in roles %}<option {{ 'selected' if r == mb.role_groupe }}>{{ r }}</option>{% endfor %}</select>
+                <button class="btn sm ghost">OK</button></form>
+              {% else %}<span class="chip">{{ mb.role_groupe }}</span>{% endif %}</td>
+            <td>{% if mb.ponctualite is not none %}<div class="progress-line">{{ chart_jauge(mb.ponctualite) }}<span class="small">{{ mb.ponctualite|int }} %</span></div>{% else %}<span class="muted small">–</span>{% endif %}</td>
+            <td class="num">{{ mb.total_paye|fcfa }}</td>
+            <td>{% if mb.statut_compte == 'En attente' %}{{ m.badge('En attente') }} <span class="small muted">invitation</span>
+                {% elif mb.retards %}{{ m.badge('En retard') }} <span class="small muted">{{ mb.reste_retard|fcfa }}</span>
+                {% else %}{{ m.badge('À jour') }}{% endif %}</td>
+            <td class="right nowrap">
+              {% if a.gestion or a.role == 'Secrétaire' or mb.id_utilisateur == user.id_utilisateur %}<a class="btn sm ghost" href="{{ url_for('membres.fiche', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.icon('eye') }}Fiche</a>{% endif %}
+              {% if a.admin %}<a class="btn sm ghost" href="{{ url_for('membres.modifier', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.icon('edit') }}Modifier</a>{% endif %}
+            </td></tr>
+        {% endfor %}</tbody>
+        {% endif %}
+      </table></div>
+      {% else %}{% call m.empty('users', 'Aucun participant', 'Aucun résultat pour ces critères.') %}{% endcall %}{% endif %}
+    </div>
+  </section>
+
+  {% if a.admin %}
+  <div class="grid g2" id="ajouter">
+    <section class="card">
+      <div class="card-head"><div><h2>Ajouter un participant</h2><p>Déjà inscrit : téléphone ou e-mail suffit. Sinon, une invitation est envoyée par e-mail.</p></div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('membres.ajouter', id_groupe=g_.id_groupe) }}">
+          {{ m.csrf() }}
+          <label>Téléphone <input name="telephone" type="tel" placeholder="77 000 00 00"></label>
+          <label>E-mail <input name="email" type="email" placeholder="nom@exemple.sn"></label>
+          <div class="row">
+            <label>Prénom <input name="prenom" maxlength="80"></label>
+            <label>Nom <input name="nom" maxlength="60"></label>
+          </div>
+          <div class="row">
+            <label>Commune <input name="commune" maxlength="80"></label>
+            <label>Rôle <select name="role_groupe">{% for r in roles %}<option {{ 'selected' if r == 'Membre' }}>{{ r }}</option>{% endfor %}</select></label>
+          </div>
+          {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+          <button class="btn block">{{ m.icon('plus') }}Ajouter</button>
+        </form>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Import CSV</h2><p>Colonnes : <code>prenom;nom;telephone;email;role</code> · 200 lignes max.</p></div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('membres.importer', id_groupe=g_.id_groupe) }}" enctype="multipart/form-data">
+          {{ m.csrf() }}
+          <label>Fichier <input type="file" name="fichier" accept=".csv,text/csv" required></label>
+          {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+          <button class="btn secondary block">{{ m.icon('upload') }}Importer</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{{ groupe }} — {{ titre }}
+
+Bonjour {{ prenom }},
+
+{{ contenu }}
+
+{{ base_url }}
+— L'équipe {{ plateforme }}

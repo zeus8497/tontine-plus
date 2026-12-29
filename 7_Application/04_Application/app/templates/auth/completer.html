@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Finaliser l'inscription{% endblock %}
+{% block contenu_auth %}
+<h1>Encore une étape</h1>
+<p class="lead">Compte Google <strong>{{ p.email }}</strong> vérifié. Ajoutez votre numéro : c'est lui qui vous identifie auprès de votre tontine.</p>
+<form method="post">
+  {{ m.csrf() }}
+  <div class="row">
+    <label>Prénom <input name="prenom" required maxlength="80" value="{{ f.get('prenom', '') }}"></label>
+    <label>Nom <input name="nom" required maxlength="60" value="{{ f.get('nom', '') }}"></label>
+  </div>
+  <div class="row">
+    <label>Téléphone <input name="telephone" type="tel" required value="{{ f.get('telephone', '') }}" placeholder="77 000 00 00"></label>
+    <label>Commune <input name="commune" required maxlength="80" value="{{ f.get('commune', '') }}"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="cgu" value="1" required> J'accepte les conditions d'utilisation et la politique de confidentialité.</label>
+  <button class="btn block lg">Créer mon compte</button>
+</form>
+{% endblock %}

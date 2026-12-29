@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}{{ mb.prenom }} {{ mb.nom }} · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <a href="{{ url_for('membres.liste', id_groupe=g_.id_groupe) }}">Participants</a> / <strong>{{ mb.prenom }} {{ mb.nom }}</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="page-head">
+  <div class="group-head"><span class="avatar lg">{{ initiales(mb.prenom, mb.nom) }}</span>
+    <div><h2>{{ mb.prenom }} {{ mb.nom }}</h2>
+      <p>{{ mb.role_groupe }} · membre depuis le {{ mb.date_entree|date_longue }}{% if mb.date_sortie %} · sorti(e) le {{ mb.date_sortie|date_longue }}{% endif %} · {{ m.badge(mb.statut_compte) }} {{ m.badge(mb.palier) }}</p></div></div>
+  <div class="actions">
+    {% if a.admin and not mb.date_sortie %}
+      {% if mb.statut_compte == 'En attente' and mb.email %}
+      <form method="post" class="inline-form" action="{{ url_for('membres.renvoyer_invitation', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.csrf() }}{{ m.motif(a) }}<button class="btn secondary">{{ m.icon('mail') }}Renvoyer l'invitation</button></form>
+      {% endif %}
+      <a class="btn secondary" href="{{ url_for('membres.modifier', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">{{ m.icon('edit') }}Modifier</a>
+      <details class="menu"><summary class="btn danger">Retirer</summary>
+        <div class="menu-panel">
+          <form method="post" action="{{ url_for('membres.retirer', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">
+            {{ m.csrf() }}
+            <p class="small">{{ mb.prenom }} quittera la tontine. Son historique financier est conservé et une réintégration reste possible.</p>
+            {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+            <button class="btn danger block">Confirmer le retrait</button>
+          </form>
+        </div></details>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpis">
+  {{ m.kpi('Score de fiabilité', (mb.score_fiabilite|int) ~ ' / 100', mb.palier, 'accent') }}
+  {{ m.kpi('Total versé', k.total_paye|fcfa, 'dans cette tontine') }}
+  {{ m.kpi('Ponctualité', (k.ponctualite ~ ' %') if k.ponctualite is not none else '–', (k.a_l_heure ~ ' sur ' ~ k.echues ~ ' échéances')) }}
+  {{ m.kpi('Retards en cours', k.retards) }}
+</div>
+
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>Paiements par mois</h2><p>Cotisations versées et pots reçus.</p></div><div class="legend">{{ k.legende }}</div></div>
+    <div class="card-body">{{ k.graphique }}</div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Coordonnées</h2></div>
+    <div class="card-body">
+      <dl class="props">
+        <dt>Téléphone</dt><dd>{{ mb.telephone }}</dd>
+        <dt>E-mail</dt><dd>{{ mb.email or '–' }}{% if mb.email and mb.email_verifie_le %} {{ m.badge('Vérifié') }}{% endif %}</dd>
+        <dt>Commune</dt><dd>{{ mb.commune }}</dd>
+        <dt>Inscription</dt><dd>{{ mb.date_inscription|date_longue }}</dd>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Cotisations</h2></div>
+  <div class="card-body flush">
+    {% if cotisations %}<div class="table-wrap"><table>
+      <thead><tr><th>Cycle</th><th>Tour</th><th>Échéance</th><th class="num">Dû</th><th class="num">Payé</th><th>Statut</th></tr></thead>
+      <tbody>{% for c in cotisations %}<tr><td>{{ c.libelle }}</td><td>{{ c.numero_tour }}</td><td>{{ c.date_echeance|date }}</td>
+        <td class="num">{{ c.montant_du|fcfa }}</td><td class="num">{{ c.montant_paye|fcfa }}</td>
+        <td>{{ m.badge(c.statut) }}{% if c.jours_retard %} <span class="muted small">{{ c.jours_retard }} j</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="empty">Aucune cotisation.</p>{% endif %}
+  </div>
+</section>
+
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><h2>Dernières transactions</h2></div>
+    <div class="card-body flush">
+      {% if transactions %}<table><tbody>{% for t in transactions %}
+        <tr><td class="nowrap">{{ t.date_heure|date }}</td><td>{{ t.mode_paiement }}</td>
+          <td class="num {{ 'pos' if t.sens == 'Entrée' else 'neg' }}">{{ '+' if t.sens == 'Entrée' else '−' }}{{ t.montant|fcfa }}</td><td>{{ m.badge(t.statut) }}</td></tr>
+      {% endfor %}</tbody></table>{% else %}<p class="empty">Aucune transaction.</p>{% endif %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Prêts</h2></div>
+    <div class="card-body flush">
+      {% if prets %}<table><tbody>{% for p in prets %}
+        <tr><td>{{ p.date_demande|date }}</td><td class="num">{{ p.montant|fcfa }}</td><td class="num muted">à rembourser {{ p.total_du|fcfa }}</td><td>{{ m.badge(p.statut) }}</td></tr>
+      {% endfor %}</tbody></table>{% else %}<p class="empty">Aucun prêt.</p>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

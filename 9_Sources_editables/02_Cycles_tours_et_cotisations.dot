@@ -1,0 +1,21 @@
+graph G {
+graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.75", splines=polyline, outputorder=edgesfirst];
+node [fontname="DejaVu Sans", fontsize=13]; edge [fontname="DejaVu Sans", fontsize=11, color="#7A8B8C", penwidth=1.1];
+adhesion [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>ADHESION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_adhesion</U></TD></TR><TR><TD ALIGN="LEFT">role_groupe</TD></TR><TR><TD ALIGN="LEFT">date_entree</TD></TR><TR><TD ALIGN="LEFT">date_sortie</TD></TR></TABLE>>];
+cotisation [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>COTISATION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_cotisation</U></TD></TR><TR><TD ALIGN="LEFT">montant_du</TD></TR><TR><TD ALIGN="LEFT">montant_paye</TD></TR><TR><TD ALIGN="LEFT">date_paiement</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+cycle [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>CYCLE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_cycle</U></TD></TR><TR><TD ALIGN="LEFT">libelle</TD></TR><TR><TD ALIGN="LEFT">montant_cotisation</TD></TR><TR><TD ALIGN="LEFT">frequence</TD></TR><TR><TD ALIGN="LEFT">date_debut</TD></TR><TR><TD ALIGN="LEFT">nb_tours</TD></TR><TR><TD ALIGN="LEFT">mode_attribution</TD></TR><TR><TD ALIGN="LEFT">taux_penalite_jour</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+participation [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>PARTICIPATION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_participation</U></TD></TR><TR><TD ALIGN="LEFT">nb_parts</TD></TR></TABLE>>];
+tour [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>TOUR</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_tour</U></TD></TR><TR><TD ALIGN="LEFT">numero</TD></TR><TR><TD ALIGN="LEFT">date_echeance</TD></TR><TR><TD ALIGN="LEFT">montant_prevu</TD></TR><TR><TD ALIGN="LEFT">montant_verse</TD></TR><TR><TD ALIGN="LEFT">date_versement</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+a5 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="participer"];
+adhesion -- a5 [taillabel="0,n",labeldistance=1.6]; a5 -- participation [headlabel="1,1",labeldistance=1.6];
+a6 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="inclure"];
+cycle -- a6 [taillabel="0,n",labeldistance=1.6]; a6 -- participation [headlabel="1,1",labeldistance=1.6];
+a7 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="comporter"];
+cycle -- a7 [taillabel="0,n",labeldistance=1.6]; a7 -- tour [headlabel="1,1",labeldistance=1.6];
+a8 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="bénéficier"];
+participation -- a8 [taillabel="0,1",labeldistance=1.6]; a8 -- tour [headlabel="0,1",labeldistance=1.6];
+a9 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="appeler"];
+tour -- a9 [taillabel="0,n",labeldistance=1.6]; a9 -- cotisation [headlabel="1,1",labeldistance=1.6];
+a10 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="devoir"];
+participation -- a10 [taillabel="0,n",labeldistance=1.6]; a10 -- cotisation [headlabel="1,1",labeldistance=1.6];
+}

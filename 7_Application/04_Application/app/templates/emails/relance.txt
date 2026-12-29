@@ -1,0 +1,6 @@
+Bonjour {{ prenom }},
+
+Tontine « {{ groupe }} » : {{ nb }} cotisation(s) en retard, {{ reste }} FCFA à régler.
+Payer maintenant : {{ lien }}
+
+— L'équipe {{ plateforme }}

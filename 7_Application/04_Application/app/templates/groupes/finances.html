@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Finances · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Finances</strong>{% endblock %}
+{% block contenu %}
+{% call m.entete_groupe(g_, a, onglet) %}
+  {% if a.gestion or a.role == 'Secrétaire' %}
+  <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='transactions') }}">{{ m.icon('download') }}Transactions</a>
+  <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='cotisations') }}">{{ m.icon('download') }}Cotisations</a>
+  {% endif %}
+{% endcall %}
+<div class="kpis">
+  {{ m.kpi('Solde de caisse', k.solde|fcfa, '', 'accent') }}
+  {{ m.kpi('Cotisations encaissées', k.collecte|fcfa) }}
+  {{ m.kpi('Pots versés', k.verse|fcfa) }}
+  {{ m.kpi('Pénalités dues', k.penalites|fcfa) }}
+  {{ m.kpi('Encours des prêts', k.encours_prets|fcfa, k.prets ~ ' prêt(s) actif(s)') }}
+</div>
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><div><h2>Entrées et sorties</h2><p>12 derniers mois.</p></div><div class="legend">{{ ch.flux_legende }}</div></div>
+    <div class="card-body">{{ ch.flux }}</div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Solde de caisse</h2><p>Fin de mois.</p></div></div>
+    <div class="card-body">{{ ch.solde }}</div>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><div><h2>{{ 'Journal des transactions' if a.gestion else 'Mes transactions' }}</h2><p>Les transactions confirmées sont immuables ; une erreur se corrige par une écriture inverse.</p></div>
+    <form class="inline-form" method="get">
+      <select name="sens" aria-label="Sens"><option value="">Tous les sens</option>{% for s in ('Entrée', 'Sortie') %}<option {{ 'selected' if f.sens == s }}>{{ s }}</option>{% endfor %}</select>
+      <select name="mode" aria-label="Moyen"><option value="">Tous les moyens</option>{% for s in ('Wave', 'Orange Money', 'Espèces', 'Virement') %}<option {{ 'selected' if f.mode == s }}>{{ s }}</option>{% endfor %}</select>
+      <select name="statut" aria-label="Statut"><option value="">Tous les statuts</option>{% for s in ('Confirmée', 'Initiée', 'Échouée', 'Annulée') %}<option {{ 'selected' if f.statut == s }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn secondary sm">Filtrer</button>
+    </form>
+  </div>
+  <div class="card-body flush">
+    {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Membre</th><th>Objet</th><th>Moyen</th><th>Référence</th><th class="num">Montant</th><th>Statut</th>{% if a.super_admin %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for t in rows %}
+      <tr><td class="nowrap">{{ t.date_heure|date('%d/%m/%Y %H:%M') }}</td><td>{{ t.prenom }} {{ t.nom }}</td>
+        <td>{% if t.id_transaction_corrigee %}Correction de #{{ t.id_transaction_corrigee }}{% elif t.id_cotisation %}Cotisation{% elif t.id_tour %}Versement du pot{% elif t.id_pret %}Prêt{% elif t.id_penalite %}Pénalité{% else %}Autre{% endif %}</td>
+        <td>{{ t.mode_paiement }}</td><td><code>{{ t.reference_operateur or '–' }}</code></td>
+        <td class="num {{ 'pos' if t.sens == 'Entrée' else 'neg' }}">{{ '+' if t.sens == 'Entrée' else '−' }}{{ t.montant|fcfa }}</td>
+        <td>{{ m.badge(t.statut) }}</td>
+        {% if a.super_admin %}<td>{% if t.statut == 'Confirmée' and not t.id_transaction_corrigee %}
+          <details class="menu"><summary class="btn sm ghost">Contrepasser</summary><div class="menu-panel">
+            <form method="post" action="{{ url_for('admin.corriger_transaction', id_transaction=t.id_transaction) }}">{{ m.csrf() }}
+              <label>Motif <input name="motif_intervention" required minlength="10"></label><button class="btn sm danger block">Passer l'écriture inverse</button></form>
+          </div></details>{% endif %}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {{ m.pagination(page, rows|length, 30, 'groupes.finances', id_groupe=g_.id_groupe, **f) }}
+    {% else %}{% call m.empty('cash', 'Aucune transaction') %}{% endcall %}{% endif %}
+  </div>
+</section>
+{% endblock %}

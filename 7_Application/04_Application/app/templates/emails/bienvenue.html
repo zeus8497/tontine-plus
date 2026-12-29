@@ -1,0 +1,6 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<h1 style="font-size:20px;margin:0 0 12px;">Bienvenue sur {{ plateforme }} !</h1>
+<p>Bonjour {{ prenom }},</p>
+<p>Votre compte est actif. Vous pouvez désormais créer une tontine, rejoindre celles où vous êtes invité(e), payer vos cotisations par Wave ou Orange Money et suivre chaque franc en temps réel.</p>
+<p>Conseil : activez la double authentification depuis votre profil pour protéger votre compte.</p>{% endblock %}
+{% block bouton %}Accéder à mon espace{% endblock %}

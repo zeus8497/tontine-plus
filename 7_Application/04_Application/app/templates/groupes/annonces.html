@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Annonces · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Annonces</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="grid {{ 'g-2-1' if a.admin else '' }}">
+  <section class="card">
+    <div class="card-head"><h2>Toutes les annonces</h2></div>
+    <div class="card-body flush">
+      {% for an in annonces %}
+      <article class="annonce">
+        <div class="row-between"><div class="titre">{{ an.titre }}</div>
+          {% if a.admin %}<form method="post" action="{{ url_for('groupes.supprimer_annonce', id_groupe=g_.id_groupe, id_annonce=an.id_annonce) }}" class="inline-form">
+            {{ m.csrf() }}{{ m.motif(a) }}<button class="link-btn danger small">Supprimer</button></form>{% endif %}</div>
+        <div class="muted small">{{ an.prenom }} {{ an.nom }} · {{ an.date_publication|date('%d/%m/%Y %H:%M') }}</div>
+        <p>{{ an.contenu }}</p>
+      </article>
+      {% else %}{% call m.empty('megaphone', 'Aucune annonce', 'Les annonces de l’admin apparaissent ici.') %}{% endcall %}{% endfor %}
+    </div>
+  </section>
+  {% if a.admin %}
+  <section class="card">
+    <div class="card-head"><div><h2>Publier une annonce</h2><p>Notifiée à tous les membres actifs.</p></div></div>
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        <label>Titre <input name="titre" required minlength="3" maxlength="120"></label>
+        <label>Message <textarea name="contenu" rows="6" required minlength="5" maxlength="4000"></textarea></label>
+        <label class="check"><input type="checkbox" name="email" value="1" checked> Envoyer aussi par e-mail</label>
+        {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+        <button class="btn block">{{ m.icon('send') }}Publier</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

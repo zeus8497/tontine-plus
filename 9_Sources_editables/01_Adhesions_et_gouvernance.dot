@@ -1,0 +1,19 @@
+graph G {
+graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.75", splines=polyline, outputorder=edgesfirst];
+node [fontname="DejaVu Sans", fontsize=13]; edge [fontname="DejaVu Sans", fontsize=11, color="#7A8B8C", penwidth=1.1];
+adhesion [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>ADHESION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_adhesion</U></TD></TR><TR><TD ALIGN="LEFT">role_groupe</TD></TR><TR><TD ALIGN="LEFT">date_entree</TD></TR><TR><TD ALIGN="LEFT">date_sortie</TD></TR></TABLE>>];
+cycle [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>CYCLE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_cycle</U></TD></TR><TR><TD ALIGN="LEFT">libelle</TD></TR><TR><TD ALIGN="LEFT">montant_cotisation</TD></TR><TR><TD ALIGN="LEFT">frequence</TD></TR><TR><TD ALIGN="LEFT">date_debut</TD></TR><TR><TD ALIGN="LEFT">nb_tours</TD></TR><TR><TD ALIGN="LEFT">mode_attribution</TD></TR><TR><TD ALIGN="LEFT">taux_penalite_jour</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+groupe [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>GROUPE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_groupe</U></TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR><TR><TD ALIGN="LEFT">type_groupe</TD></TR><TR><TD ALIGN="LEFT">description</TD></TR><TR><TD ALIGN="LEFT">date_creation</TD></TR><TR><TD ALIGN="LEFT">statut</TD></TR></TABLE>>];
+reglement [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>REGLEMENT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_reglement</U></TD></TR><TR><TD ALIGN="LEFT">version</TD></TR><TR><TD ALIGN="LEFT">fichier_url</TD></TR><TR><TD ALIGN="LEFT">date_adoption</TD></TR></TABLE>>];
+utilisateur [shape=plain,label=<<TABLE BORDER="1" COLOR="#78908D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#0E7C66"><FONT COLOR="white"><B>UTILISATEUR</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_utilisateur</U></TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR><TR><TD ALIGN="LEFT">prenom</TD></TR><TR><TD ALIGN="LEFT">telephone</TD></TR><TR><TD ALIGN="LEFT">email</TD></TR><TR><TD ALIGN="LEFT">email_verifie_le</TD></TR><TR><TD ALIGN="LEFT">google_sub</TD></TR><TR><TD ALIGN="LEFT">commune</TD></TR><TR><TD ALIGN="LEFT">mot_de_passe_hash</TD></TR><TR><TD ALIGN="LEFT">totp_secret</TD></TR><TR><TD ALIGN="LEFT">tentatives_echec</TD></TR><TR><TD ALIGN="LEFT">verrouille_jusqua</TD></TR><TR><TD ALIGN="LEFT">role_plateforme</TD></TR><TR><TD ALIGN="LEFT">statut_kyc</TD></TR><TR><TD ALIGN="LEFT">statut_compte</TD></TR><TR><TD ALIGN="LEFT">score_fiabilite</TD></TR><TR><TD ALIGN="LEFT">date_inscription</TD></TR></TABLE>>];
+a0 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="créer"];
+utilisateur -- a0 [taillabel="0,n",labeldistance=1.6]; a0 -- groupe [headlabel="1,1",labeldistance=1.6];
+a1 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="adhérer"];
+utilisateur -- a1 [taillabel="0,n",labeldistance=1.6]; a1 -- adhesion [headlabel="1,1",labeldistance=1.6];
+a2 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="regrouper"];
+groupe -- a2 [taillabel="1,n",labeldistance=1.6]; a2 -- adhesion [headlabel="1,1",labeldistance=1.6];
+a3 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="adopter"];
+groupe -- a3 [taillabel="0,n",labeldistance=1.6]; a3 -- reglement [headlabel="1,1",labeldistance=1.6];
+a4 [shape=ellipse,style=filled,fillcolor="#EEF7F4",color="#0E7C66",label="organiser"];
+groupe -- a4 [taillabel="0,n",labeldistance=1.6]; a4 -- cycle [headlabel="1,1",labeldistance=1.6];
+}

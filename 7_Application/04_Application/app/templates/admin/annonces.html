@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Annonces plateforme{% endblock %}
+{% block contenu %}
+<div class="page-head"><div><h1>Annonces plateforme</h1><p>Messages envoyés à tous les utilisateurs actifs : maintenance, nouveautés, alertes de sécurité.</p></div></div>
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><h2>Historique</h2></div>
+    <div class="card-body flush">
+      {% for an in annonces %}
+      <article class="annonce"><div class="titre">{{ an.titre }}</div>
+        <div class="muted small">{{ an.prenom }} {{ an.nom }} · {{ an.date_publication|date('%d/%m/%Y %H:%M') }}</div><p>{{ an.contenu }}</p></article>
+      {% else %}{% call m.empty('megaphone', 'Aucune annonce') %}{% endcall %}{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Nouvelle annonce</h2></div>
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        <label>Titre <input name="titre" required minlength="3" maxlength="120"></label>
+        <label>Message <textarea name="contenu" rows="7" required minlength="5" maxlength="4000"></textarea></label>
+        <label class="check"><input type="checkbox" name="email" value="1"> Envoyer aussi par e-mail</label>
+        <button class="btn block">{{ m.icon('send') }}Publier pour tous</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

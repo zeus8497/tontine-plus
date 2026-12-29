@@ -1,0 +1,91 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{# Champ motif affiché quand le super admin agit sur une tontine dont il n'est pas membre #}
+{% macro motif(a) %}{% if a and a.intervention %}<input class="motif-input grow" name="motif_intervention" required minlength="10" maxlength="255" placeholder="Motif de l'intervention (obligatoire, tracé)">{% endif %}{% endmacro %}
+
+{% set _ICONS = {
+  'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  'grid': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.8c1.8.7 3 2.5 3.5 5.2"/>',
+  'plus': '<path d="M12 5v14M5 12h14"/>',
+  'bell': '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  'shield': '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+  'chart': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  'cash': '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  'cycle': '<path d="M20 11a8 8 0 0 0-14.9-3.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.5L20 15"/><path d="M20 20v-5h-5"/>',
+  'loan': '<path d="M12 2v20"/><path d="M17 6.5c-.8-1.4-2.6-2.3-5-2.3-3 0-5 1.5-5 3.6 0 5 10 2.6 10 7.6 0 2.1-2.2 3.6-5 3.6-2.6 0-4.5-1-5.3-2.6"/>',
+  'scale': '<path d="M12 3v18M7 21h10M4 7h16"/><path d="m4 7-2 6a3 3 0 0 0 4 0Z"/><path d="m20 7-2 6a3 3 0 0 0 4 0Z"/>',
+  'megaphone': '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M17 8a5 5 0 0 1 0 8"/>',
+  'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  'file': '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  'download': '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+  'upload': '<path d="M12 20V9"/><path d="m7 14 5-5 5 5"/><path d="M5 4h14"/>',
+  'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  'alert': '<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/>',
+  'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  'send': '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+  'lock': '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  'edit': '<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
+  'eye': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  'wallet': '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/>',
+  'trend': '<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+} %}
+{% macro icon(nom, cls='ico') %}<svg class="{{ cls }}" viewBox="0 0 24 24" aria-hidden="true">{{ _ICONS.get(nom, '')|safe }}</svg>{% endmacro %}
+
+{% set _BADGES = {
+  'Payée':'ok','Confirmée':'ok','Versé':'ok','Actif':'ok','Soldé':'ok','Résolu':'ok','Terminé':'ok','Envoyé':'ok','Vérifié':'ok',
+  'Exemplaire':'ok','Très fiable':'ok','À jour':'ok',
+  'Attendue':'info','Planifié':'info','Initiée':'info','Ouvert':'info','Collecte en cours':'info','En cours':'info','Demandé':'info','Fiable':'info',
+  'Partielle':'warn','En médiation':'warn','En attente':'warn','En remboursement':'warn','Brouillon':'warn','Due':'warn','Reporté':'warn',
+  'En retard':'err','Échouée':'err','Suspendu':'err','En défaut':'err','Escaladé':'err','Rejeté':'err','Refusé':'err','Échec':'err','À risque':'err','Dissous':'err','Fermé':'err',
+  'Exonérée':'violet','Annulée':'violet','Annulé':'violet'} %}
+{% macro badge(statut) %}<span class="badge b-{{ _BADGES.get(statut, 'neutre') }}">{{ statut }}</span>{% endmacro %}
+
+{% macro kpi(label, value, sub='', cls='') %}
+{% set v = value|string %}
+<div class="kpi {{ cls }}"><div class="label">{{ label }}</div><div class="value">{% if v.endswith(' FCFA') %}{{ v[:-5] }} <small>FCFA</small>{% else %}{{ v }}{% endif %}</div>{% if sub %}<div class="sub">{{ sub }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro person(prenom, nom, sous_titre='', taille='') %}
+<div class="person"><span class="avatar {{ taille }}">{{ initiales(prenom, nom) }}</span><div class="who">{{ prenom }} {{ nom }}{% if sous_titre %}<span>{{ sous_titre }}</span>{% endif %}</div></div>
+{% endmacro %}
+
+{% macro empty(nom_icone, titre, texte='') %}
+<div class="empty">{{ icon(nom_icone) }}<h3>{{ titre }}</h3>{% if texte %}<p>{{ texte }}</p>{% endif %}{{ caller() if caller }}</div>
+{% endmacro %}
+
+{# En-tête commun aux pages d'une tontine, avec ses onglets #}
+{% macro entete_groupe(g_, a, onglet) %}
+{% if a.intervention %}<div class="callout intervention"><strong>Accès super admin.</strong> Vous consultez une tontine dont vous n'êtes pas membre : toute modification demande un motif, enregistré dans le journal d'audit.</div>{% endif %}
+<div class="page-head">
+  <div class="group-head">
+    <div class="group-logo">{{ g_.nom[:1] }}</div>
+    <div><h1>{{ g_.nom }}</h1>
+      <p>{{ g_.type_groupe }} · créée le {{ g_.date_creation|date_longue }} {{ badge(g_.statut) }}{% if a.role %} · <span class="chip">Vous : {{ a.role }}</span>{% endif %}</p></div>
+  </div>
+  <div class="actions">{{ caller() if caller }}</div>
+</div>
+<nav class="tabs" aria-label="Sections de la tontine">
+  <a class="{{ 'actif' if onglet == 'apercu' }}" href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">Vue d'ensemble</a>
+  <a class="{{ 'actif' if onglet == 'membres' }}" href="{{ url_for('membres.liste', id_groupe=g_.id_groupe) }}">Participants</a>
+  <a class="{{ 'actif' if onglet == 'cycles' }}" href="{{ url_for('groupes.cycles', id_groupe=g_.id_groupe) }}">Cycles</a>
+  <a class="{{ 'actif' if onglet == 'finances' }}" href="{{ url_for('groupes.finances', id_groupe=g_.id_groupe) }}">Finances</a>
+  <a class="{{ 'actif' if onglet == 'prets' }}" href="{{ url_for('prets.liste', id_groupe=g_.id_groupe) }}">Prêts</a>
+  <a class="{{ 'actif' if onglet == 'litiges' }}" href="{{ url_for('litiges.liste', id_groupe=g_.id_groupe) }}">Litiges</a>
+  <a class="{{ 'actif' if onglet == 'annonces' }}" href="{{ url_for('groupes.annonces', id_groupe=g_.id_groupe) }}">Annonces</a>
+  {% if a.admin %}<a class="{{ 'actif' if onglet == 'parametres' }}" href="{{ url_for('groupes.parametres', id_groupe=g_.id_groupe) }}">Paramètres</a>{% endif %}
+</nav>
+{% endmacro %}
+
+{% macro pagination(page, n, taille, endpoint) %}
+{% if page > 1 or n == taille %}
+<div class="pagination">
+  {% if page > 1 %}<a class="btn secondary sm" href="{{ url_for(endpoint, page=page - 1, **kwargs) }}">← Précédent</a>{% else %}<span></span>{% endif %}
+  <span class="muted small">Page {{ page }}</span>
+  {% if n == taille %}<a class="btn secondary sm" href="{{ url_for(endpoint, page=page + 1, **kwargs) }}">Suivant →</a>{% else %}<span></span>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}

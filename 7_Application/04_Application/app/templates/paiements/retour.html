@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Résultat du paiement{% endblock %}
+{% block contenu %}
+<section class="card"><div class="empty">
+  {{ m.icon('shield' if statut == 'Confirmée' else ('clock' if statut == 'Initiée' else 'alert')) }}
+  <h1>{% if statut == 'Confirmée' %}Paiement confirmé{% elif statut == 'Initiée' %}Paiement en attente{% else %}Paiement non abouti{% endif %}</h1>
+  <p>{{ m.badge(statut) }} · {{ s.mode_paiement }} · <strong>{{ s.montant|fcfa }}</strong></p>
+  <p class="small muted">Référence : <code>{{ s.session_externe }}</code></p>
+  {% if statut == 'Confirmée' %}<p>Merci ! Votre paiement est enregistré et votre score de fiabilité est mis à jour.</p>
+  {% elif statut == 'Initiée' %}<p>En attente de confirmation par l'opérateur. <a href="{{ url_for('paiements.retour', id_transaction=s.id_transaction) }}">Actualiser</a></p>
+  {% else %}<p>Aucun montant n'a été enregistré.</p>{% endif %}
+  <p><a class="btn" href="{{ url_for('main.tableau_de_bord') }}">Retour au tableau de bord</a></p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}E-mails envoyés{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>E-mails transactionnels</h1><p>Confirmation de compte, invitations, réinitialisations, relances et annonces.</p></div>
+  <div class="actions">
+    <a class="btn {{ 'secondary' if not statut else 'ghost' }} sm" href="{{ url_for('admin.emails') }}">Tous</a>
+    <a class="btn {{ 'secondary' if statut == 'Envoyé' else 'ghost' }} sm" href="{{ url_for('admin.emails', statut='Envoyé') }}">Envoyés</a>
+    <a class="btn {{ 'secondary' if statut == 'Échec' else 'ghost' }} sm" href="{{ url_for('admin.emails', statut='Échec') }}">Échecs</a>
+  </div>
+</div>
+<div class="kpis">
+  {{ m.kpi('Envoyés (30 jours)', stats.ok) }}
+  {{ m.kpi('Échecs (30 jours)', stats.ko, 'Vérifiez la configuration SMTP' if stats.ko else 'Aucun incident') }}
+  {{ m.kpi('Taux de délivrance', ((100 * stats.ok / (stats.ok + stats.ko))|round(1) ~ ' %') if (stats.ok + stats.ko) else '–') }}
+</div>
+<section class="card">
+  <div class="card-body flush">
+    {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Destinataire</th><th>Modèle</th><th>Sujet</th><th>Statut</th></tr></thead>
+      <tbody>{% for e in rows %}
+        <tr><td class="nowrap">{{ e.date_envoi|date('%d/%m/%Y %H:%M') }}</td><td>{{ e.destinataire }}</td><td><span class="chip">{{ e.modele }}</span></td>
+          <td>{{ e.sujet }}{% if e.erreur %}<div class="small neg">{{ e.erreur|truncate(120) }}</div>{% endif %}</td><td>{{ m.badge(e.statut) }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}{% call m.empty('mail', 'Aucun e-mail') %}{% endcall %}{% endif %}
+  </div>
+</section>
+{% endblock %}

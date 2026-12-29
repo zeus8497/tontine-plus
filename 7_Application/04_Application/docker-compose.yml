@@ -1,0 +1,59 @@
+# Environnement local / démonstration : base PostgreSQL, Mailpit (boîte mail de test), application et planificateur.
+#   docker compose up -d --build
+#   Application : http://localhost:8000      E-mails reçus : http://localhost:8025
+# Pour la production, voir docker-compose.prod.yml.
+name: tontineplus
+
+x-app: &app
+  image: tontineplus:1.0.0
+  build:
+    context: ..
+    dockerfile: 04_Application/Dockerfile
+  restart: unless-stopped
+  env_file: .env
+  environment: &app-env
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    MAIL_BACKEND: smtp
+    MAIL_SERVER: mailpit
+    MAIL_PORT: "1025"
+    MAIL_USE_TLS: "false"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    # Pas de port publié : la base n'est joignable que par l'application
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  web:
+    <<: *app
+    ports:
+      - "8000:8000"
+    command: ["web"]
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    healthcheck:
+      disable: true
+
+volumes:
+  pgdata:

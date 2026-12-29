@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Litiges ouverts{% endblock %}
+{% block contenu %}
+<div class="page-head"><div><h1>Litiges ouverts</h1><p>Les litiges escaladés attendent une décision du support.</p></div></div>
+<section class="card">
+  <div class="card-body flush">
+    {% if litiges %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>N°</th><th>Tontine</th><th>Type</th><th>Ouvert par</th><th>Depuis</th><th>Statut</th><th></th></tr></thead>
+      <tbody>{% for l in litiges %}
+        <tr><td>{{ l.id_litige }}</td><td><strong>{{ l.groupe }}</strong></td><td>{{ l.type_litige }}<div class="muted small">{{ l.description|truncate(80) }}</div></td>
+          <td>{{ l.prenom }} {{ l.nom }}</td><td class="nowrap">{{ l.date_ouverture|relatif }}</td><td>{{ m.badge(l.statut) }}</td>
+          <td class="right"><a class="btn sm" href="{{ url_for('litiges.liste', id_groupe=l.id_groupe) }}">Traiter</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}{% call m.empty('scale', 'Aucun litige ouvert') %}{% endcall %}{% endif %}
+  </div>
+</section>
+{% endblock %}

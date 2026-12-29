@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titre %}Double authentification{% endblock %}
+{% block contenu_auth %}
+<h1>Activer la double authentification</h1>
+{% if obligatoire %}<div class="callout warn">Obligatoire pour le compte super admin.</div>{% endif %}
+<ol class="muted">
+  <li>Installez Google Authenticator, Microsoft Authenticator ou une application équivalente.</li>
+  <li>Scannez ce QR code, ou saisissez la clé manuellement.</li>
+  <li>Entrez le code à 6 chiffres affiché.</li>
+</ol>
+<img class="qr" src="{{ qr }}" alt="QR code d'activation">
+<p class="small">Clé : <code>{{ secret }}</code></p>
+<form method="post">
+  {{ m.csrf() }}
+  <label>Code <input name="code" inputmode="numeric" required autocomplete="one-time-code"></label>
+  <button class="btn block lg">Activer</button>
+</form>
+{% endblock %}

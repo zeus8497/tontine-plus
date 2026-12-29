@@ -1,0 +1,6 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<h1 style="font-size:20px;margin:0 0 12px;">Rappel de cotisation</h1>
+<p>Bonjour {{ prenom }},</p>
+<p>Dans la tontine <strong>{{ groupe }}</strong>, vous avez <strong>{{ nb }} cotisation(s) en retard</strong>, pour un total de <strong>{{ "{:,}".format(reste).replace(",", " ") }} FCFA</strong>.</p>
+<p>Réglez-les en quelques secondes par Wave ou Orange Money pour éviter de nouvelles pénalités et préserver votre score de fiabilité.</p>{% endblock %}
+{% block bouton %}Payer maintenant{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Litiges · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Litiges</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>{{ 'Litiges de la tontine' if a.admin else 'Mes litiges' }}</h2><p>Sans réponse après 7 jours, un litige est escaladé au support Tontine+.</p></div></div>
+    <div class="card-body flush">
+      {% for l in litiges %}
+      <article class="annonce">
+        <div class="row-between"><div class="titre">N°{{ l.id_litige }} · {{ l.type_litige }}</div>{{ m.badge(l.statut) }}</div>
+        <div class="muted small">Ouvert par {{ l.prenom }} {{ l.nom }} le {{ l.date_ouverture|date_longue }}</div>
+        <p>{{ l.description }}</p>
+        {% if l.decision %}<div class="callout warn small"><strong>Décision :</strong> {{ l.decision }}</div>{% endif %}
+        {% if l.statut not in ('Résolu', 'Rejeté') %}
+        <div class="inline-form">
+          {% if a.admin and (l.statut != 'Escaladé' or est_super_admin) %}
+          <form method="post" class="inline-form" action="{{ url_for('litiges.traiter', id_groupe=g_.id_groupe, id_litige=l.id_litige) }}">
+            {{ m.csrf() }}{{ m.motif(a) }}
+            <input name="decision" class="grow" placeholder="Décision motivée" maxlength="4000">
+            <button class="btn sm secondary" name="action" value="mediation">Médiation</button>
+            <button class="btn sm" name="action" value="resoudre">Résoudre</button>
+            <button class="btn sm danger" name="action" value="rejeter">Rejeter</button>
+          </form>
+          {% endif %}
+          {% if l.statut != 'Escaladé' %}
+          <form method="post" class="inline" action="{{ url_for('litiges.escalader', id_groupe=g_.id_groupe, id_litige=l.id_litige) }}">
+            {{ m.csrf() }}<button class="link-btn small">Escalader au support</button></form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% else %}{% call m.empty('scale', 'Aucun litige', 'Tout se passe bien dans cette tontine.') %}{% endcall %}{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Ouvrir un litige</h2></div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('litiges.ouvrir', id_groupe=g_.id_groupe) }}">
+        {{ m.csrf() }}
+        <label>Type <select name="type_litige">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+        <label>Transaction concernée
+          <select name="id_transaction"><option value="">Aucune</option>
+            {% for t in transactions %}<option value="{{ t.id_transaction }}">{{ t.date_heure|date }} · {{ t.mode_paiement }} · {{ t.montant|fcfa }}</option>{% endfor %}
+          </select></label>
+        <label>Description <textarea name="description" required minlength="10" maxlength="4000" rows="5"></textarea></label>
+        <button class="btn block">Ouvrir le litige</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

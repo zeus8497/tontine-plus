@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Bonjour {{ user.prenom }}</h1><p>Voici la situation de toutes vos tontines.</p></div>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('groupes.liste') }}">{{ m.icon('grid') }}Mes tontines</a>
+    <a class="btn" href="{{ url_for('groupes.nouvelle') }}">{{ m.icon('plus') }}Nouvelle tontine</a>
+  </div>
+</div>
+
+<div class="kpis">
+  {{ m.kpi('Score de fiabilité', (user.score_fiabilite|round(0)|int) ~ ' / 100', palier, 'accent') }}
+  {{ m.kpi('Total versé', synthese.total_verse|fcfa, 'Cotisations et remboursements') }}
+  {{ m.kpi('Pots et prêts reçus', synthese.total_recu|fcfa) }}
+  {{ m.kpi('Reste à payer', synthese.reste_du|fcfa, (echeances|length) ~ ' échéance(s) ouverte(s)') }}
+  {{ m.kpi('Ma ponctualité', synthese.ponctualite|pct if synthese.ponctualite is not none else '–', 'Cotisations payées à temps') }}
+</div>
+
+<div class="grid g-2-1">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><div><h2>Mes échéances</h2><p>Les prochaines cotisations à régler, toutes tontines confondues.</p></div></div>
+      <div class="card-body flush">
+        {% if echeances or penalites %}
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tontine</th><th>Objet</th><th>Échéance</th><th class="num">Reste dû</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+          {% for e in echeances %}
+          <tr><td><strong>{{ e.groupe }}</strong></td><td>Tour {{ e.numero_tour }}</td><td class="nowrap">{{ e.date_echeance|date_longue }}</td>
+            <td class="num">{{ (e.montant_du - e.montant_paye)|fcfa }}</td>
+            <td>{{ m.badge(e.statut) }}{% if e.jours_retard %} <span class="muted small">{{ e.jours_retard }} j</span>{% endif %}</td>
+            <td class="right"><a class="btn sm" href="{{ url_for('paiements.payer', type_objet='cotisation', id_objet=e.id_cotisation) }}">Payer</a></td></tr>
+          {% endfor %}
+          {% for p in penalites %}
+          <tr><td><strong>{{ p.groupe }}</strong></td><td>Pénalité · tour {{ p.numero_tour }}</td><td>–</td><td class="num">{{ p.montant|fcfa }}</td>
+            <td>{{ m.badge('Due') }}</td>
+            <td class="right"><a class="btn sm secondary" href="{{ url_for('paiements.payer', type_objet='penalite', id_objet=p.id_penalite) }}">Régler</a></td></tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}{% call m.empty('clock', 'Tout est à jour', 'Aucune cotisation en attente.') %}{% endcall %}{% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Mes paiements sur 12 mois</h2><p>Montants versés et pots reçus, toutes tontines.</p></div><div class="legend">{{ synthese.legende }}</div></div>
+      <div class="card-body">{{ synthese.graphique }}</div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Mes tontines</h2><a class="small" href="{{ url_for('groupes.liste') }}">Tout voir</a></div>
+      <div class="card-body flush">
+        {% if groupes %}
+        <ul class="list">
+          {% for gr in groupes %}
+          <li><div class="group-logo">{{ gr.nom[:1] }}</div>
+            <div><a href="{{ url_for('groupes.voir', id_groupe=gr.id_groupe) }}"><strong>{{ gr.nom }}</strong></a>
+              <div class="muted small">{{ gr.role_groupe }} · {{ gr.membres }} membres · caisse {{ gr.solde|fcfa }}</div>
+              {% if gr.prochaine %}<div class="small">Prochaine échéance : {{ gr.prochaine|date_longue }}</div>{% endif %}</div>
+            <span class="meta">{{ m.badge(gr.statut) }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        {% call m.empty('grid', 'Aucune tontine', 'Créez-en une ou demandez à un admin de vous inviter.') %}
+          <a class="btn" href="{{ url_for('groupes.nouvelle') }}">Créer une tontine</a>{% endcall %}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Annonces</h2></div>
+      <div class="card-body flush">
+        {% for an in annonces %}
+        <div class="annonce"><div class="titre">{{ an.titre }}</div>
+          <div class="muted small">{{ an.groupe or 'Tontine+' }} · {{ an.date_publication|relatif }}</div>
+          <p class="small">{{ an.contenu|truncate(160) }}</p></div>
+        {% else %}<p class="empty small">Aucune annonce.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

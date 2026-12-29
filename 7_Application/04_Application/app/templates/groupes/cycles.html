@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Cycles · {{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <strong>Cycles</strong>{% endblock %}
+{% block contenu %}
+{% call m.entete_groupe(g_, a, onglet) %}
+  {% if a.admin %}<a class="btn" href="{{ url_for('groupes.nouveau_cycle', id_groupe=g_.id_groupe) }}">{{ m.icon('plus') }}Nouveau cycle</a>{% endif %}
+{% endcall %}
+<section class="card">
+  {% if cycles %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cycle</th><th class="num">Cotisation</th><th>Fréquence</th><th>Attribution</th><th>Avancement</th><th class="num">Encaissé</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for c in cycles %}
+    <tr><td><a href="{{ url_for('groupes.cycle', id_groupe=g_.id_groupe, id_cycle=c.id_cycle) }}"><strong>{{ c.libelle }}</strong></a><div class="muted small">depuis le {{ c.date_debut|date_longue }}</div></td>
+      <td class="num">{{ c.montant_cotisation|fcfa }}</td><td>{{ c.frequence }}</td><td>{{ c.mode_attribution }}</td>
+      <td><div class="progress-line">{{ chart_jauge(100 * c.verses / c.nb_tours, statut=False) }}<span class="small">{{ c.verses }}/{{ c.nb_tours }}</span></div></td>
+      <td class="num">{{ c.collecte|fcfa }}<div class="muted small">sur {{ c.attendu|fcfa }}</div></td>
+      <td>{{ m.badge(c.statut) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% call m.empty('cycle', 'Aucun cycle', 'Un cycle définit le montant, la fréquence et l’ordre des bénéficiaires.') %}
+    {% if a.admin %}<a class="btn" href="{{ url_for('groupes.nouveau_cycle', id_groupe=g_.id_groupe) }}">Lancer le premier cycle</a>{% endif %}{% endcall %}
+  {% endif %}
+</section>
+{% endblock %}

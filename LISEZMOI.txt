@@ -1,0 +1,38 @@
+GROUPE 14 — TONTINE+ — DOSSIER COMPLÉTÉ
+DIT — Master 1 IA — Base de données 1 — Projet au choix
+
+ORDRE DE LECTURE
+1. 1_Document_de_presentation/14_Tontine+_Presentation_synthetique.pdf
+   Présentation dédiée de huit pages ; le cahier des charges adapté reste à côté.
+2. 2_MCD/14_Tontine+_Atlas_MCD_Merise.pdf
+   Sept vues A3 détaillées ; MCD global en PDF/PNG/SVG et vues séparées.
+3. 5_Dossier_de_modelisation/14_Tontine+_Dossier_de_modelisation.pdf
+   Dossier initial : MLD, dictionnaire des 158 attributs, contraintes et règles.
+4. 5_Dossier_de_modelisation/Complements/
+   Contexte_et_flux : diagramme de contexte et flux externes.
+   Scenarios_utilisateurs : dix fiches détaillées UC01 à UC10.
+   Cardinalites_et_coherence : référentiel de lecture des nouveaux diagrammes.
+5. 8_Controle_des_livrables/14_Tontine+_Matrice_de_couverture.pdf
+   Exigences, emplacement des pièces et statut de validation.
+
+AUTRES LIVRABLES CONSERVÉS
+3_Ecrans : huit captures.
+4_Requetes_SQL : schéma, jeu de données et trente requêtes.
+6_Rapport_de_projet : rapport initial de 35 pages, annexe détaillée.
+7_Application : code, configuration, tests et documentation d'origine.
+9_Sources_editables : DOT, SVG et inventaire JSON des entités et associations.
+
+PORTÉE DES COMPLÉMENTS
+Le code de l'application et les scripts SQL restent identiques au ZIP initial.
+Le MCD initial est conservé sous le nom Vue_synthetique_initiale.
+La note Cardinalites_et_coherence précise les états préparatoires et corrections.
+Les paiements réels et les tests Docker/PostgreSQL n'ont pas été rejoués pour ces ajouts.
+Pour démarrer l'application : suivre 7_Application/04_Application/README.md.
+Pour construire depuis 7_Application :
+ docker build -f 04_Application/Dockerfile -t tontineplus:1.0.0 .
+Pour les anciennes instructions, voir LISEZMOI_version_initiale.txt.
+
+MODÈLE NATIF LOOPING
+2_MCD/14_Tontine_MCD_Looping.loo : ouvrir dans Looping.exe via Fichier > Ouvrir.
+18 entités, 36 associations et cardinalités éditables.
+Structure relue ; ouverture dans l’interface Windows non testée ici.

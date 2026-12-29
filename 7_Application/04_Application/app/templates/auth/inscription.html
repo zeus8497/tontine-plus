@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Créer un compte{% endblock %}
+{% block aside_titre %}Rejoignez des milliers de membres qui épargnent ensemble.{% endblock %}
+{% block contenu_auth %}
+<h1>Créer un compte</h1>
+<p class="lead">Gratuit. Un e-mail de confirmation vous sera envoyé.</p>
+{% if google_actif %}
+<a class="btn google block" href="{{ url_for('auth.google') }}">Continuer avec Google</a>
+<div class="divider">ou avec votre e-mail</div>
+{% endif %}
+<form method="post">
+  {{ m.csrf() }}
+  <div class="row">
+    <label>Prénom <input name="prenom" required maxlength="80" value="{{ f.get('prenom', '') }}" autocomplete="given-name"></label>
+    <label>Nom <input name="nom" required maxlength="60" value="{{ f.get('nom', '') }}" autocomplete="family-name"></label>
+  </div>
+  <label>E-mail <input name="email" type="email" required maxlength="120" value="{{ f.get('email', '') }}" autocomplete="email"></label>
+  <div class="row">
+    <label>Téléphone <input name="telephone" type="tel" required value="{{ f.get('telephone', '') }}" placeholder="77 000 00 00" autocomplete="tel"></label>
+    <label>Commune <input name="commune" required maxlength="80" value="{{ f.get('commune', '') }}"></label>
+  </div>
+  <label>Mot de passe <input name="mot_de_passe" type="password" required minlength="10" autocomplete="new-password">
+    <span class="hint">10 caractères minimum, avec des lettres et des chiffres.</span></label>
+  <label>Confirmation <input name="confirmation" type="password" required minlength="10" autocomplete="new-password"></label>
+  <label class="check"><input type="checkbox" name="cgu" value="1" required> J'accepte les conditions d'utilisation et la politique de confidentialité (loi 2008-12 sur les données personnelles).</label>
+  <button class="btn block lg">Créer mon compte</button>
+</form>
+<p class="auth-foot">Déjà inscrit ? <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+{% endblock %}

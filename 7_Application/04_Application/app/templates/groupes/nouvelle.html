@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Nouvelle tontine{% endblock %}
+{% block contenu %}
+<div class="page-head"><div><h1>Créer une tontine</h1><p>Vous en deviendrez l'admin : vous ajouterez les participants, nommerez un trésorier et lancerez les cycles.</p></div></div>
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        <label>Nom de la tontine <input name="nom" required maxlength="100" placeholder="Natt des commerçantes de Sandaga" autofocus></label>
+        <label>Type <select name="type_groupe">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+        <label>Description <textarea name="description" maxlength="2000" rows="4" placeholder="Objectif, règles principales, lieu de réunion…"></textarea></label>
+        <button class="btn lg">Créer la tontine</button>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Les étapes suivantes</h2></div>
+    <div class="card-body timeline">
+      <div class="item"><strong>1. Ajoutez les participants</strong><p class="muted small">Un par un, ou par import CSV. Les nouveaux reçoivent une invitation par e-mail.</p></div>
+      <div class="item"><strong>2. Nommez un trésorier</strong><p class="muted small">Il enregistre les espèces et verse les pots.</p></div>
+      <div class="item"><strong>3. Lancez un cycle</strong><p class="muted small">Montant, fréquence, tirage au sort : l'échéancier est généré.</p></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

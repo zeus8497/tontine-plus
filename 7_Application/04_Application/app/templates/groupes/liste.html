@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Mes tontines{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div><h1>Mes tontines</h1><p>{{ groupes|length }} groupe(s) dont vous êtes membre.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('groupes.nouvelle') }}">{{ m.icon('plus') }}Nouvelle tontine</a></div>
+</div>
+{% if groupes %}
+<div class="grid g3">
+  {% for gr in groupes %}
+  <a class="card feature-link" href="{{ url_for('groupes.voir', id_groupe=gr.id_groupe) }}">
+    <div class="card-body">
+      <div class="group-head"><div class="group-logo">{{ gr.nom[:1] }}</div>
+        <div><h2>{{ gr.nom }}</h2><div class="muted small">{{ gr.type_groupe }} · {{ gr.membres }} membres</div></div></div>
+      <div class="row-between"><span class="muted small">Caisse</span><strong>{{ gr.solde|fcfa }}</strong></div>
+      <div class="row-between"><span class="muted small">Mon rôle</span><span class="chip">{{ gr.role_groupe }}</span></div>
+      <div class="row-between"><span class="muted small">Statut</span>{{ m.badge(gr.statut) }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">{% call m.empty('grid', 'Aucune tontine pour l’instant', 'Créez votre première tontine et invitez vos membres par e-mail.') %}
+  <a class="btn" href="{{ url_for('groupes.nouvelle') }}">Créer une tontine</a>{% endcall %}</div>
+{% endif %}
+{% endblock %}

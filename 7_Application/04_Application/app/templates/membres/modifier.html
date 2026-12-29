@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Modifier {{ mb.prenom }} {{ mb.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <a href="{{ url_for('membres.liste', id_groupe=g_.id_groupe) }}">Participants</a> / <strong>Modifier</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<section class="card">
+  <div class="card-head"><div><h2>{{ mb.prenom }} {{ mb.nom }}</h2>
+    <p>{% if mb.statut_compte == 'En attente' %}Invitation non encore acceptée : vous pouvez corriger son identité et ses coordonnées.{% else %}Compte actif : seule la personne peut modifier son identité depuis son profil.{% endif %}</p></div></div>
+  <div class="card-body">
+    <form method="post">
+      {{ m.csrf() }}
+      <label>Rôle dans la tontine <select name="role_groupe">{% for r in roles %}<option {{ 'selected' if r == mb.role_groupe }}>{{ r }}</option>{% endfor %}</select>
+        <span class="hint">Admin : gère tout · Trésorier : espèces et versements · Secrétaire : consultation et exports · Membre.</span></label>
+      {% if mb.statut_compte == 'En attente' %}
+      <div class="row">
+        <label>Prénom <input name="prenom" required maxlength="80" value="{{ mb.prenom }}"></label>
+        <label>Nom <input name="nom" required maxlength="60" value="{{ mb.nom }}"></label>
+      </div>
+      <div class="row">
+        <label>Téléphone <input name="telephone" type="tel" required value="{{ mb.telephone }}"></label>
+        <label>E-mail <input name="email" type="email" required value="{{ mb.email or '' }}"></label>
+      </div>
+      {% endif %}
+      {% if a.intervention %}<label>Motif {{ m.motif(a) }}</label>{% endif %}
+      <div class="actions"><button class="btn">Enregistrer</button>
+        <a class="btn ghost" href="{{ url_for('membres.fiche', id_groupe=g_.id_groupe, id_adhesion=mb.id_adhesion) }}">Annuler</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

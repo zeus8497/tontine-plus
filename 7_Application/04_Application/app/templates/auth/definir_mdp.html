@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu_auth %}
+<h1>{{ titre }}</h1>
+<p class="lead">Bonjour {{ u.prenom }}, choisissez votre mot de passe pour accéder à Tontine+.</p>
+<form method="post">
+  {{ m.csrf() }}
+  <label>Nouveau mot de passe <input name="mot_de_passe" type="password" required minlength="10" autocomplete="new-password" autofocus>
+    <span class="hint">10 caractères minimum, avec des lettres et des chiffres.</span></label>
+  <label>Confirmation <input name="confirmation" type="password" required minlength="10" autocomplete="new-password"></label>
+  <button class="btn block lg">Enregistrer</button>
+</form>
+{% endblock %}

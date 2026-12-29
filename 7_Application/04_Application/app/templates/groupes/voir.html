@@ -1,0 +1,97 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}{{ g_.nom }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.liste') }}">Tontines</a> / <strong>{{ g_.nom }}</strong>{% endblock %}
+{% block contenu %}
+{% call m.entete_groupe(g_, a, onglet) %}
+  {% if a.gestion and g_.statut == 'Actif' %}
+  <a class="btn secondary" href="{{ url_for('groupes.exporter', id_groupe=g_.id_groupe, quoi='transactions') }}">{{ m.icon('download') }}Exporter</a>
+  {% endif %}
+  {% if a.admin %}<a class="btn" href="{{ url_for('groupes.nouveau_cycle', id_groupe=g_.id_groupe) }}">{{ m.icon('plus') }}Nouveau cycle</a>{% endif %}
+{% endcall %}
+
+<div class="kpis">
+  {{ m.kpi('Solde de caisse', k.solde|fcfa, (k.membres ~ ' membres actifs'), 'accent') }}
+  {{ m.kpi('Cotisations encaissées', k.collecte|fcfa, 'Pots versés : ' ~ (k.verse|fcfa)) }}
+  {{ m.kpi('Taux de recouvrement', k.recouvrement|pct(1) if k.recouvrement is not none else '–', 'Sur les échéances passées') }}
+  {{ m.kpi('Ponctualité', k.ponctualite|pct(1) if k.ponctualite is not none else '–', 'Payées à l’heure') }}
+  {{ m.kpi('Retards', k.retards, (k.montant_retard|fcfa) ~ ' à recouvrer') }}
+  {{ m.kpi('Prêts en cours', k.prets, 'Encours ' ~ (k.encours_prets|fcfa)) }}
+</div>
+
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h2>Flux de caisse</h2><p>Entrées et sorties confirmées sur 12 mois.</p></div><div class="legend">{{ ch.flux_legende }}</div></div>
+    <div class="card-body">{{ ch.flux }}
+      <details class="data-table"><summary>Voir les données</summary>
+        <table><thead><tr><th>Mois</th><th class="num">Entrées</th><th class="num">Sorties</th></tr></thead>
+        <tbody>{% for mo, e, s in ch.flux_table %}<tr><td>{{ mo }}</td><td class="num">{{ e|fcfa }}</td><td class="num">{{ s|fcfa }}</td></tr>{% endfor %}</tbody></table>
+      </details></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Moyens de paiement</h2><p>Part des encaissements.</p></div></div>
+    <div class="card-body">
+      {% if ch.modes_table %}{{ ch.modes }}
+      <div class="legend">{{ ch.modes_legende }}</div>
+      <table class="small"><tbody>{% for mo, v, p in ch.modes_table %}<tr><td>{{ mo }}</td><td class="num">{{ v|fcfa }}</td><td class="num">{{ p }} %</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="empty">Aucun encaissement.</p>{% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><div><h2>Évolution du solde</h2><p>Solde de caisse en fin de mois.</p></div></div>
+    <div class="card-body">{{ ch.solde }}</div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Recouvrement par tour</h2><p>{% if ch.cycle %}{{ ch.cycle.libelle }}{% else %}Aucun cycle{% endif %}</p></div><div class="legend">{{ ch.tours_legende if ch.tours }}</div></div>
+    <div class="card-body">{{ ch.tours or '' }}{% if not ch.tours %}<p class="empty">Lancez un cycle pour suivre le recouvrement.</p>{% endif %}</div>
+  </section>
+</div>
+
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><div><h2>Membres les plus ponctuels</h2><p>Part des cotisations échues payées à l'heure.</p></div><a class="small" href="{{ url_for('membres.liste', id_groupe=g_.id_groupe) }}">Tous les participants</a></div>
+    <div class="card-body flush">
+      {% if top %}<table><tbody>
+      {% for mb in top %}<tr><td>{{ m.person(mb.prenom, mb.nom, mb.role_groupe, 'sm') }}</td>
+        <td><div class="progress-line">{{ chart_jauge(mb.ponctualite) }}<span class="small">{{ mb.ponctualite|int }} %</span></div></td></tr>{% endfor %}
+      </tbody></table>{% else %}<p class="empty">Pas encore d'échéance passée.</p>{% endif %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Retardataires</h2><p>Membres avec au moins une cotisation en retard.</p></div>
+      {% if retardataires and a.gestion and g_.statut == 'Actif' %}
+      <form method="post" action="{{ url_for('groupes.relancer', id_groupe=g_.id_groupe) }}" class="inline-form">{{ m.csrf() }}{{ m.motif(a) }}
+        <button class="btn sm">{{ m.icon('send') }}Relancer tous</button></form>{% endif %}</div>
+    <div class="card-body flush">
+      {% if retardataires %}<table><tbody>
+      {% for mb in retardataires %}<tr><td>{{ m.person(mb.prenom, mb.nom, mb.telephone, 'sm') }}</td>
+        <td>{{ m.badge('En retard') }} <span class="small muted">{{ mb.retards }} cotisation(s)</span></td><td class="num">{{ mb.reste_retard|fcfa }}</td></tr>{% endfor %}
+      </tbody></table>{% else %}{% call m.empty('shield', 'Aucun retard', 'Tous les membres sont à jour.') %}{% endcall %}{% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="grid g2">
+  <section class="card">
+    <div class="card-head"><h2>Cycles récents</h2><a class="small" href="{{ url_for('groupes.cycles', id_groupe=g_.id_groupe) }}">Tous les cycles</a></div>
+    <div class="card-body flush">
+      {% if cycles %}<table><thead><tr><th>Cycle</th><th>Avancement</th><th>Statut</th></tr></thead><tbody>
+      {% for c in cycles %}<tr><td><a href="{{ url_for('groupes.cycle', id_groupe=g_.id_groupe, id_cycle=c.id_cycle) }}"><strong>{{ c.libelle }}</strong></a>
+        <div class="muted small">{{ c.montant_cotisation|fcfa }} · {{ c.frequence }}</div></td>
+        <td><div class="progress-line">{{ chart_jauge(100 * c.verses / c.nb_tours, statut=False) }}<span class="small">{{ c.verses }}/{{ c.nb_tours }} tours</span></div></td>
+        <td>{{ m.badge(c.statut) }}</td></tr>{% endfor %}
+      </tbody></table>{% else %}{% call m.empty('cycle', 'Aucun cycle', 'Le premier cycle génère tout l’échéancier.') %}{% endcall %}{% endif %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Dernières annonces</h2><a class="small" href="{{ url_for('groupes.annonces', id_groupe=g_.id_groupe) }}">Toutes</a></div>
+    <div class="card-body flush">
+      {% for an in annonces %}<div class="annonce"><div class="titre">{{ an.titre }}</div>
+        <div class="muted small">{{ an.prenom }} {{ an.nom }} · {{ an.date_publication|relatif }}</div><p class="small">{{ an.contenu|truncate(180) }}</p></div>
+      {% else %}<p class="empty small">Aucune annonce.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Paiement {{ mode }}{% endblock %}
+{% block contenu %}
+<section class="card"><div class="empty">
+  <span class="pay-option"><span class="logo {{ 'wave' if mode == 'Wave' else 'om' }}">{{ 'W' if mode == 'Wave' else 'OM' }}</span>{{ mode }}</span>
+  <h1>{{ montant|fcfa }}</h1>
+  <p class="lead">{{ libelle }}</p>
+  <p><a class="btn lg" href="{{ url }}" rel="noopener noreferrer">Continuer vers {{ mode }}{% if sandbox %} (environnement de test){% endif %}</a></p>
+  <p class="small muted">Après le paiement, vous reviendrez automatiquement sur Tontine+.</p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}{{ cy.libelle }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('groupes.voir', id_groupe=g_.id_groupe) }}">{{ g_.nom }}</a> / <a href="{{ url_for('groupes.cycles', id_groupe=g_.id_groupe) }}">Cycles</a> / <strong>{{ cy.libelle }}</strong>{% endblock %}
+{% block contenu %}
+{{ m.entete_groupe(g_, a, onglet) }}
+<div class="page-head">
+  <div><h2>{{ cy.libelle }} {{ m.badge(cy.statut) }}</h2>
+    <p>{{ cy.montant_cotisation|fcfa }} par tour · {{ cy.frequence }} · {{ cy.nb_tours }} tours · {{ cy.mode_attribution }} · pénalité {{ cy.taux_penalite_jour }} % par jour de retard</p></div>
+</div>
+<div class="kpis">
+  {{ m.kpi('Encaissé', collecte|fcfa, 'sur ' ~ (attendu|fcfa) ~ ' attendus') }}
+  {{ m.kpi('Recouvrement du cycle', ((100 * collecte / attendu)|round(0)|int ~ ' %') if attendu else '–') }}
+  {{ m.kpi('Tours versés', (tours|selectattr('statut', 'equalto', 'Versé')|list|length) ~ ' / ' ~ cy.nb_tours) }}
+  {{ m.kpi('Début', cy.date_debut|date_longue) }}
+</div>
+
+{% for t in tours %}
+<section class="card tour">
+  <div class="card-head">
+    <div><h3>Tour {{ t.numero }} {{ m.badge(t.statut) }}</h3>
+      <p>Échéance {{ t.date_echeance|date_longue }} · pot {{ t.montant_prevu|fcfa }} · {{ t.regles }}/{{ t.total }} cotisations réglées</p></div>
+    <div class="actions">
+      <span class="small">Bénéficiaire : <strong>{{ t.beneficiaire or 'à attribuer' }}</strong>
+        {% if t.statut == 'Versé' %} · versé {{ t.montant_verse|fcfa }} le {{ t.date_versement|date }}{% endif %}</span>
+      {% if a.admin and t.statut != 'Versé' and cy.mode_attribution in ('Enchère', 'Besoin urgent validé') %}
+      <form method="post" class="inline-form" action="{{ url_for('groupes.beneficiaire', id_groupe=g_.id_groupe, id_cycle=cy.id_cycle, id_tour=t.id_tour) }}">
+        {{ m.csrf() }}{{ m.motif(a) }}
+        <select name="id_participation">{% for p in participants %}<option value="{{ p.id_participation }}">{{ p.prenom }} {{ p.nom }}</option>{% endfor %}</select>
+        <button class="btn sm secondary">Attribuer</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Membre</th><th class="num">Dû</th><th class="num">Payé</th><th>Statut</th><th>Pénalité</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+      {% for c in par_tour.get(t.id_tour, []) %}
+      {% set pen = penalites.get(c.id_cotisation) %}
+      <tr><td>{{ m.person(c.prenom, c.nom, '', 'sm') }}</td><td class="num">{{ c.montant_du|fcfa }}</td><td class="num">{{ c.montant_paye|fcfa }}</td>
+        <td>{{ m.badge(c.statut) }}{% if c.statut == 'En retard' %} <span class="muted small">{{ c.jours_retard }} j</span>{% endif %}</td>
+        <td>{% if pen %}{{ pen.montant|fcfa }}
+          {% if a.admin %}<form method="post" class="inline" action="{{ url_for('groupes.annuler_penalite', id_groupe=g_.id_groupe, id_penalite=pen.id_penalite) }}">
+            {{ m.csrf() }}{{ m.motif(a) }}<input type="hidden" name="justification" value="Annulée par l'admin"><button class="link-btn small">annuler</button></form>{% endif %}
+          {% else %}<span class="muted">–</span>{% endif %}</td>
+        <td class="right">
+          {% if c.statut not in ('Payée', 'Exonérée') %}
+          <div class="inline-form">
+            {% if c.id_utilisateur == uid and g_.statut == 'Actif' %}
+              <a class="btn sm" href="{{ url_for('paiements.payer', type_objet='cotisation', id_objet=c.id_cotisation) }}">Payer</a>
+            {% endif %}
+            {% if a.gestion %}
+            <form method="post" class="inline-form" action="{{ url_for('groupes.especes', id_groupe=g_.id_groupe, id_cycle=cy.id_cycle, id_cotisation=c.id_cotisation) }}">
+              {{ m.csrf() }}{{ m.motif(a) }}
+              <input name="montant" type="number" min="1" max="{{ (c.montant_du - c.montant_paye)|int }}" value="{{ (c.montant_du - c.montant_paye)|int }}" aria-label="Montant reçu en espèces">
+              <button class="btn sm secondary">Espèces reçues</button></form>
+            {% endif %}
+            {% if a.admin %}
+            <details class="menu"><summary class="btn sm ghost">Exonérer</summary>
+              <div class="menu-panel">
+                <form method="post" action="{{ url_for('groupes.exonerer', id_groupe=g_.id_groupe, id_cycle=cy.id_cycle, id_cotisation=c.id_cotisation) }}">
+                  {{ m.csrf() }}{{ m.motif(a) }}
+                  <label>Justification <input name="justification" required minlength="5"></label>
+                  <button class="btn sm block">Confirmer l'exonération</button></form>
+              </div></details>
+            {% endif %}
+          </div>
+          {% endif %}
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% if a.gestion and t.statut != 'Versé' and t.beneficiaire %}
+  <div class="card-foot">
+    <form method="post" class="inline-form" action="{{ url_for('groupes.verser', id_groupe=g_.id_groupe, id_cycle=cy.id_cycle, id_tour=t.id_tour) }}">
+      {{ m.csrf() }}{{ m.motif(a) }}
+      <select name="mode_paiement" aria-label="Moyen de versement"><option>Wave</option><option>Orange Money</option><option>Espèces</option><option>Virement</option></select>
+      <input name="reference" class="grow" maxlength="60" placeholder="Référence du transfert (sauf espèces)">
+      <button class="btn">{{ m.icon('send') }}Verser le pot à {{ t.beneficiaire }}</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

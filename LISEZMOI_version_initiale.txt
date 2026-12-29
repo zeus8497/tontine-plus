@@ -1,0 +1,46 @@
+Groupe 14 - Tontine+
+Base de données 1 - DIT 2026 - Master 1 IA - Projet 3
+Thème : logiciel de gestion et de suivi de cotisations et de tontines
+
+Contenu du dossier, dans l'ordre des livrables demandés
+--------------------------------------------------------
+
+1_Document_de_presentation
+    14_Tontine+_Cahier_des_charges (Word et PDF, 8 pages)
+    Cahier des charges du projet, avec les mêmes rubriques que le sujet du projet 2.
+
+2_MCD
+    14_Tontine+_MCD.png : modèle conceptuel de données (18 entités).
+
+3_Ecrans
+    8 captures des écrans de la plateforme : tableau de bord d'un membre, aperçu d'une
+    tontine, participants, échéancier d'un cycle, finances, console du super admin,
+    santé des tontines, e-mail de confirmation. Les noms qui y apparaissent sont fictifs.
+
+4_Requetes_SQL
+    03_requetes_tontine_plus.sql : les 30 requêtes (10 simples, 10 intermédiaires, 10 avancées).
+    01_schema_tontine_plus.sql   : création de la base (MPD PostgreSQL).
+    02_donnees_test.sql          : jeu de données fictif.
+
+5_Dossier_de_modelisation
+    14_Tontine+_Dossier_de_modelisation (Word et PDF)
+    Règles de gestion, MCD, MLD, dictionnaire de données complet (18 tables),
+    contraintes d'intégrité, vues et déclencheurs.
+
+6_Rapport_de_projet
+    14_Tontine+_Rapport_de_projet (Word et PDF, 35 pages)
+    Rapport complet : analyse, modélisation, requêtes, application, sécurité, déploiement.
+
+7_Application
+    Plateforme web Flask + PostgreSQL, avec paiement Wave et Orange Money (mode bac à sable).
+    Lancement : voir 7_Application/04_Application/README.md (Docker Desktop requis).
+
+
+Exécuter les requêtes SQL (PostgreSQL 14 ou plus récent)
+---------------------------------------------------------
+
+Dans le dossier 4_Requetes_SQL :
+
+    psql -d <base> -f 01_schema_tontine_plus.sql
+    psql -d <base> -f 02_donnees_test.sql
+    psql -d <base> -v id_utilisateur=1 -v id_groupe=1 -v id_cycle=1 -v id_cotisation=1 -f 03_requetes_tontine_plus.sql

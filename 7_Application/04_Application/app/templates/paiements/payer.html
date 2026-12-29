@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block titre %}Paiement{% endblock %}
+{% block contenu %}
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head"><div><h1>Paiement</h1><p>{{ libelle }}</p></div></div>
+    <div class="card-body">
+      <form method="post">
+        {{ m.csrf() }}
+        {% if partiel %}<label>Montant (FCFA) <input name="montant" type="number" min="100" max="{{ reste }}" value="{{ reste }}" required></label>{% endif %}
+        <p class="small muted">Choisissez votre moyen de paiement</p>
+        <label class="pay-option"><input type="radio" name="mode_paiement" value="Wave" checked><span class="logo wave">W</span>Wave</label>
+        <label class="pay-option"><input type="radio" name="mode_paiement" value="Orange Money"><span class="logo om">OM</span>Orange Money</label>
+        <button class="btn block lg">Payer {{ reste|fcfa }}</button>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Récapitulatif</h2></div>
+    <div class="card-body">
+      <dl class="props"><dt>Objet</dt><dd>{{ libelle }}</dd><dt>Reste dû</dt><dd>{{ reste|fcfa }}</dd></dl>
+      <p class="small muted mt">Vous serez redirigé vers l'opérateur. Le paiement n'est enregistré qu'après vérification auprès de l'opérateur. Pour payer en espèces, remettez l'argent au trésorier : il l'enregistre lui-même.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
